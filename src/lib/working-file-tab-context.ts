@@ -15,6 +15,7 @@ export const WORKING_FILE_URL_PARAM = "filename";
 
 const SS_TAB_SESSION_ID = "t2.working-file.tab-session-id";
 const SS_ACTIVE_CONTEXT = "t2.working-file.tab-context";
+const SS_DISABLE_AUTO_RESTORE = "t2.working-file.disable-auto-restore";
 const APP_DOCUMENT_TITLE = "ET2";
 
 export interface TabWorkingFileContext {
@@ -207,6 +208,34 @@ export function resolvePreferredWorkingFileName(): string | null {
  * Bind this tab's document: `wf` is identity, `label` is UI/title only.
  * Cleared with `bindTabWorkingFile(null)`.
  */
+/** After „Verknüpfung aufheben“: do not silently re-attach from IndexedDB on reload until the user picks a file again. */
+export function disableAutoRestoreWorkingFile(): void {
+  if (typeof sessionStorage === "undefined") return;
+  try {
+    sessionStorage.setItem(SS_DISABLE_AUTO_RESTORE, "1");
+  } catch {
+    /* ignore */
+  }
+}
+
+export function enableAutoRestoreWorkingFile(): void {
+  if (typeof sessionStorage === "undefined") return;
+  try {
+    sessionStorage.removeItem(SS_DISABLE_AUTO_RESTORE);
+  } catch {
+    /* ignore */
+  }
+}
+
+export function isAutoRestoreWorkingFileDisabled(): boolean {
+  if (typeof sessionStorage === "undefined") return false;
+  try {
+    return sessionStorage.getItem(SS_DISABLE_AUTO_RESTORE) === "1";
+  } catch {
+    return false;
+  }
+}
+
 export function bindTabWorkingFile(wf: string | null, label: string | null = null): void {
   const trimmedWf = wf?.trim() || null;
   const trimmedLabel = label?.trim() || null;

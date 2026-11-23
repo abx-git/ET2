@@ -118,6 +118,7 @@ import {
   saveWorkingFileAs,
   suggestedWorkingFileName,
   STANDARD_WORKING_FILENAME,
+  wipePersistedWorkingFileBindings,
 } from "@/lib/working-file";
 import {
   findNodeById,
@@ -496,10 +497,13 @@ export function TaskBoard() {
   const handleUnsavedGateDiscard = useCallback(() => {
     allowBoardReplaceOnceRef.current = true;
     void (async () => {
-      await abandonUnsavedWorkingFile();
+      await wipePersistedWorkingFileBindings();
+      setWorkingFileName(null);
+      setWorkingFileDirty(false);
+      setWorkingFileSaving(false);
       closeUnsavedGate(true);
     })();
-  }, [abandonUnsavedWorkingFile, closeUnsavedGate]);
+  }, [closeUnsavedGate]);
 
   const handleUnsavedGateSave = useCallback(() => {
     void (async () => {
@@ -722,13 +726,16 @@ export function TaskBoard() {
   const handleDiscardWorkingFileLink = useCallback(() => {
     void (async () => {
       const ok = window.confirm(
-        "Arbeitsdatei-Verknüpfung aufheben?\n\nDer Editor behält den aktuellen Stand im Tab. Nicht in die Datei geschriebene Änderungen gehen auf der Festplatte verloren (dort bleibt der zuletzt gespeicherte Inhalt).\n\nFortfahren?",
+        "Arbeitsdatei-Verknüpfung aufheben?\n\nDer Editor behält den aktuellen Stand im Tab. Gespeicherte Browser-Verknüpfungen (IndexedDB, nicht Inkognito) werden gelöscht — danach verhält sich der Tab wie ein frisches Fenster.\n\nFortfahren?",
       );
       if (!ok) return;
       allowBoardReplaceOnceRef.current = true;
-      await abandonUnsavedWorkingFile();
+      await wipePersistedWorkingFileBindings();
+      setWorkingFileName(null);
+      setWorkingFileDirty(false);
+      setWorkingFileSaving(false);
     })();
-  }, [abandonUnsavedWorkingFile]);
+  }, []);
 
   const beginAttachWorkingFile = useCallback(
     (createNew: boolean, options?: { skipConfirm?: boolean }) => {
