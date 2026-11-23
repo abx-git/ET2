@@ -480,6 +480,9 @@ export function TaskBoard() {
 
   const promptUnsavedBeforeOpen = useCallback((): Promise<boolean> => {
     if (!needsSaveGateBeforeOpen()) return Promise.resolve(true);
+    if (unsavedGateResolverRef.current) {
+      return Promise.resolve(false);
+    }
     return new Promise((resolve) => {
       unsavedGateResolverRef.current = resolve;
       setUnsavedGateOpen(true);
@@ -532,6 +535,12 @@ export function TaskBoard() {
     })();
   }, [boardSnapshotTextFromStore, closeUnsavedGate, needsSaveGateBeforeOpen, roots]);
 
+  const ensureSavedBeforeOpen = useCallback(async (): Promise<boolean> => {
+    const ok = await promptUnsavedBeforeOpen();
+    if (!ok) setDataStoragePanelOpen(true);
+    return ok;
+  }, [promptUnsavedBeforeOpen]);
+
   const attachWorkingFileLink = useCallback(
     async (createNew: boolean) => {
       if (createNew && prefersBrowserFilePicker()) {
@@ -548,10 +557,6 @@ export function TaskBoard() {
       }
       try {
         const json = boardSnapshotTextFromStore();
-        if (!createNew && needsSaveGateBeforeOpen()) {
-          const proceed = await promptUnsavedBeforeOpen();
-          if (!proceed) return false;
-        }
         if (createNew) {
           const suggested = suggestedWorkingFileName(
             getWorkingFileLabel() || roots[0]?.title || undefined,
@@ -570,7 +575,6 @@ export function TaskBoard() {
         const hydrate = await hydrateStoreFromWorkingFile(handle);
         setWorkingFileName(handle.name?.trim() ? handle.name : "Arbeitsdatei");
         setWorkingFileSetupOpen(false);
-        clearBoardReplaceBypass();
         if (hydrate.status === "read_error") {
           window.alert(hydrate.message);
           await detachWorkingFile();
@@ -600,7 +604,10 @@ export function TaskBoard() {
             setWorkingFileName(null);
             return false;
           }
+        } else {
+          setWorkingFileDirty(false);
         }
+        clearBoardReplaceBypass();
         return true;
       } catch (err) {
         if (err instanceof DOMException && err.name === "AbortError") return false;
@@ -608,7 +615,7 @@ export function TaskBoard() {
         return false;
       }
     },
-    [boardSnapshotTextFromStore, clearBoardReplaceBypass, needsSaveGateBeforeOpen, promptUnsavedBeforeOpen, roots],
+    [boardSnapshotTextFromStore, clearBoardReplaceBypass, roots],
   );
 
   const attachWorkingFileFromMobilePicker = useCallback(
@@ -691,6 +698,7 @@ export function TaskBoard() {
 
       void (async () => {
         try {
+          if (!(await ensureSavedBeforeOpen())) return;
           const text = await readPromise;
           await attachWorkingFileFromMobilePicker(file, text);
         } catch (err) {
@@ -700,7 +708,7 @@ export function TaskBoard() {
         }
       })();
     },
-    [attachWorkingFileFromMobilePicker],
+    [attachWorkingFileFromMobilePicker, ensureSavedBeforeOpen],
   );
 
   const runAttachWorkingFileWithBusy = useCallback(
@@ -710,12 +718,6 @@ export function TaskBoard() {
     },
     [attachWorkingFileLink],
   );
-
-  const ensureSavedBeforeOpen = useCallback(async (): Promise<boolean> => {
-    const ok = await promptUnsavedBeforeOpen();
-    if (!ok) setDataStoragePanelOpen(true);
-    return ok;
-  }, [promptUnsavedBeforeOpen]);
 
   const handleDiscardWorkingFileLink = useCallback(() => {
     void (async () => {
