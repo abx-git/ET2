@@ -9,6 +9,7 @@ import {
   FileCode2,
   FolderOpen,
   Link,
+  Link2Off,
   Loader2,
   Palette,
   Route,
@@ -50,6 +51,7 @@ export interface DataStoragePanelProps {
   onOpenWorkingFile: () => void;
   onCreateWorkingFile: () => void;
   onChangeWorkingFile: () => void;
+  onDiscardWorkingFile?: () => void;
   onSaveWorkingFileAs?: () => void;
   onOpenRecentWorkingFile?: (handle: FileSystemFileHandle) => void;
   onOpenLocalBackup?: (backupId: string) => void;
@@ -123,6 +125,7 @@ export function DataStoragePanel({
   onOpenWorkingFile,
   onCreateWorkingFile,
   onChangeWorkingFile,
+  onDiscardWorkingFile,
   onSaveWorkingFileAs,
   onOpenRecentWorkingFile,
   onOpenLocalBackup,
@@ -247,8 +250,8 @@ export function DataStoragePanel({
                     </p>
                     {mustSaveBeforeOpen ? (
                       <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs text-amber-900">
-                        Ungespeichert — zuerst speichern, bevor du eine andere Datei oder ein Backup
-                        öffnest.
+                        Ungespeichert oder Autosave blockiert — speichern, oder Verknüpfung
+                        aufheben, um eine andere Datei zu öffnen.
                       </p>
                     ) : null}
                     <div className="flex flex-col gap-2">
@@ -264,6 +267,20 @@ export function DataStoragePanel({
                         <Link className="h-3.5 w-3.5" aria-hidden />
                         Andere Datei wählen
                       </button>
+                      {onDiscardWorkingFile ? (
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={(e) => {
+                            e.preventDefault();
+                            onDiscardWorkingFile();
+                          }}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-medium text-amber-950 hover:bg-amber-100 disabled:opacity-50"
+                        >
+                          <Link2Off className="h-3.5 w-3.5" aria-hidden />
+                          Verknüpfung aufheben (ohne Speichern)
+                        </button>
+                      ) : null}
                       {onSaveWorkingFileAs ? (
                         <button
                           type="button"
@@ -298,8 +315,8 @@ export function DataStoragePanel({
                   <div className="space-y-3">
                     {mustSaveBeforeOpen ? (
                       <p className="rounded-lg border border-amber-200 bg-amber-50 px-2.5 py-2 text-xs text-amber-900">
-                        Board noch nicht gesichert — zuerst „Speichern unter…“ oder „Neue Datei“,
-                        bevor du eine andere Datei öffnest.
+                        Board noch nicht in einer Datei — „Speichern unter…“, oder beim Öffnen einer
+                        anderen Datei den aktuellen Stand verwerfen.
                       </p>
                     ) : null}
                     <div className="flex flex-wrap gap-2">
@@ -319,7 +336,7 @@ export function DataStoragePanel({
                       ) : null}
                       <button
                         type="button"
-                        disabled={busy || mustSaveBeforeOpen}
+                        disabled={busy}
                         onClick={(e) => {
                           e.preventDefault();
                           onOpenWorkingFile();
@@ -345,16 +362,13 @@ export function DataStoragePanel({
                 )}
                 {fsAccessSupported && recentFiles.length > 0 && onOpenRecentWorkingFile ? (
                   <div className="space-y-1.5">
-                    <p className="text-[0.7rem] font-medium text-slate-500">
-                      Zuletzt verwendet
-                      {mustSaveBeforeOpen ? " — erst speichern" : ""}
-                    </p>
+                    <p className="text-[0.7rem] font-medium text-slate-500">Zuletzt verwendet</p>
                     <ul className="space-y-1">
                       {recentFiles.map((entry) => (
                         <li key={`${entry.name}-${entry.openedAt}`}>
                           <button
                             type="button"
-                            disabled={busy || mustSaveBeforeOpen}
+                            disabled={busy}
                             onClick={() => onOpenRecentWorkingFile(entry.handle)}
                             className="flex w-full items-start gap-2 rounded-lg border border-slate-200 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                             title={new Date(entry.openedAt).toLocaleString("de-DE")}
@@ -392,31 +406,22 @@ export function DataStoragePanel({
                 <Download className="h-4 w-4 shrink-0" aria-hidden />
                 Jetzt sichern
               </ActionButton>
-              <ActionButton
-                onClick={onRestoreBackupFile}
-                disabled={busy || mustSaveBeforeOpen}
-              >
+              <ActionButton onClick={onRestoreBackupFile} disabled={busy}>
                 <Upload className="h-4 w-4 shrink-0" aria-hidden />
                 Backup-Datei öffnen
               </ActionButton>
-              <ActionButton
-                onClick={onRestoreBackupPaste}
-                disabled={busy || mustSaveBeforeOpen}
-              >
+              <ActionButton onClick={onRestoreBackupPaste} disabled={busy}>
                 Backup einspielen (Text)
               </ActionButton>
               {localBackups.length > 0 && onOpenLocalBackup ? (
                 <div className="space-y-1.5 pt-1">
-                  <p className="text-[0.7rem] font-medium text-slate-500">
-                    Gesicherte Backups
-                    {mustSaveBeforeOpen ? " — erst speichern" : ""}
-                  </p>
+                  <p className="text-[0.7rem] font-medium text-slate-500">Gesicherte Backups</p>
                   <ul className="space-y-1">
                     {localBackups.map((entry) => (
                       <li key={entry.id}>
                         <button
                           type="button"
-                          disabled={busy || mustSaveBeforeOpen}
+                          disabled={busy}
                           onClick={() => onOpenLocalBackup(entry.id)}
                           className="flex w-full items-start gap-2 rounded-lg border border-slate-200 px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                           title={new Date(entry.createdAt).toLocaleString("de-DE")}

@@ -189,6 +189,7 @@ import { TaskSearch } from "./task-search";
 import { OutlineRail } from "./outline-rail";
 import { CardFieldVisibilityDialog } from "./card-field-visibility-dialog";
 import { ConfirmDialog } from "./confirm-dialog";
+import { UnsavedChangesDialog } from "./unsaved-changes-dialog";
 import { ImportSubtreeDialog } from "./import-subtree-dialog";
 import { FilterResultsDialog } from "./filter-results-dialog";
 import {
@@ -366,6 +367,12 @@ export function TaskBoard() {
   const [storagePanelBusy, setStoragePanelBusy] = useState(false);
   const [postImportSaveOpen, setPostImportSaveOpen] = useState(false);
   const [openWorkingFileConfirmOpen, setOpenWorkingFileConfirmOpen] = useState(false);
+  const [unsavedGateOpen, setUnsavedGateOpen] = useState(false);
+  const [unsavedGateBusy, setUnsavedGateBusy] = useState(false);
+  const [workingFilePersistPaused, setWorkingFilePersistPaused] = useState(false);
+  const unsavedGateResolverRef = useRef<((ok: boolean) => void) | null>(null);
+  /** Nach „Verwerfen“ einmal ohne erneute Speicher-Abfrage eine andere Quelle öffnen. */
+  const allowBoardReplaceOnceRef = useRef(false);
   const [backupIntervalMinutes, setBackupIntervalMinutes] = useState<BackupIntervalMinutes>(0);
   const [backupHistoryMode, setBackupHistoryMode] = useState<BackupHistoryMode>("history");
   const [backupLastLabel, setBackupLastLabel] = useState("Noch kein Backup");
@@ -443,6 +450,88 @@ export function TaskBoard() {
 
   const boardSnapshotTextFromStore = useCallback(() => boardJsonFromStoreState(), []);
 
+  const needsSaveGateBeforeOpen = useCallback((): boolean => {
+    if (allowBoardReplaceOnceRef.current) return false;
+    const attached = isWorkingFileAttached();
+    const dirty = isWorkingFileDirty();
+    const unsavedWithoutFile = !attached && boardHasBackupContent();
+    return dirty || unsavedWithoutFile;
+  }, []);
+
+  const clearBoardReplaceBypass = useCallback(() => {
+    allowBoardReplaceOnceRef.current = false;
+  }, []);
+
+  const abandonUnsavedWorkingFile = useCallback(async () => {
+    if (isWorkingFileAttached()) {
+      await detachWorkingFile();
+      setWorkingFileName(null);
+    }
+    setWorkingFileDirty(false);
+    setWorkingFileSaving(false);
+  }, []);
+
+  const closeUnsavedGate = useCallback((ok: boolean) => {
+    setUnsavedGateOpen(false);
+    setUnsavedGateBusy(false);
+    unsavedGateResolverRef.current?.(ok);
+    unsavedGateResolverRef.current = null;
+  }, []);
+
+  const promptUnsavedBeforeOpen = useCallback((): Promise<boolean> => {
+    if (!needsSaveGateBeforeOpen()) return Promise.resolve(true);
+    return new Promise((resolve) => {
+      unsavedGateResolverRef.current = resolve;
+      setUnsavedGateOpen(true);
+    });
+  }, [needsSaveGateBeforeOpen]);
+
+  const handleUnsavedGateCancel = useCallback(() => {
+    closeUnsavedGate(false);
+  }, [closeUnsavedGate]);
+
+  const handleUnsavedGateDiscard = useCallback(() => {
+    allowBoardReplaceOnceRef.current = true;
+    void (async () => {
+      await abandonUnsavedWorkingFile();
+      closeUnsavedGate(true);
+    })();
+  }, [abandonUnsavedWorkingFile, closeUnsavedGate]);
+
+  const handleUnsavedGateSave = useCallback(() => {
+    void (async () => {
+      setUnsavedGateBusy(true);
+      try {
+        if (!isWorkingFileSupported()) {
+          window.alert(fileSystemAccessUnavailableMessage());
+          return;
+        }
+        if (!isWorkingFileAttached()) {
+          const suggested = suggestedWorkingFileName(
+            getWorkingFileLabel() || roots[0]?.title || undefined,
+          );
+          const handle = await saveWorkingFileAs(boardSnapshotTextFromStore(), suggested);
+          if (!handle) return;
+          setWorkingFileName(getWorkingFileLabel());
+          setWorkingFileDirty(false);
+          setWorkingFileSetupOpen(false);
+        } else {
+          const result = await persistWorkingFileJson(boardSnapshotTextFromStore());
+          if (!result.ok) {
+            window.alert(result.message ?? "Speichern ist fehlgeschlagen.");
+            return;
+          }
+          setWorkingFileDirty(false);
+        }
+        if (!needsSaveGateBeforeOpen()) {
+          closeUnsavedGate(true);
+        }
+      } finally {
+        setUnsavedGateBusy(false);
+      }
+    })();
+  }, [boardSnapshotTextFromStore, closeUnsavedGate, needsSaveGateBeforeOpen, roots]);
+
   const attachWorkingFileLink = useCallback(
     async (createNew: boolean) => {
       if (createNew && prefersBrowserFilePicker()) {
@@ -459,14 +548,9 @@ export function TaskBoard() {
       }
       try {
         const json = boardSnapshotTextFromStore();
-        if (!createNew && isWorkingFileAttached() && isWorkingFileDirty()) {
-          const saved = await persistWorkingFileJson(boardSnapshotTextFromStore());
-          if (!saved.ok) {
-            window.alert(
-              "Dateiwechsel abgebrochen: ungespeicherte Änderungen konnten nicht gespeichert werden.",
-            );
-            return false;
-          }
+        if (!createNew && needsSaveGateBeforeOpen()) {
+          const proceed = await promptUnsavedBeforeOpen();
+          if (!proceed) return false;
         }
         if (createNew) {
           const suggested = suggestedWorkingFileName(
@@ -486,6 +570,7 @@ export function TaskBoard() {
         const hydrate = await hydrateStoreFromWorkingFile(handle);
         setWorkingFileName(handle.name?.trim() ? handle.name : "Arbeitsdatei");
         setWorkingFileSetupOpen(false);
+        clearBoardReplaceBypass();
         if (hydrate.status === "read_error") {
           window.alert(hydrate.message);
           await detachWorkingFile();
@@ -523,7 +608,7 @@ export function TaskBoard() {
         return false;
       }
     },
-    [boardSnapshotTextFromStore, roots],
+    [boardSnapshotTextFromStore, clearBoardReplaceBypass, needsSaveGateBeforeOpen, promptUnsavedBeforeOpen, roots],
   );
 
   const attachWorkingFileFromMobilePicker = useCallback(
@@ -626,54 +711,57 @@ export function TaskBoard() {
     [attachWorkingFileLink],
   );
 
-  const ensureSavedBeforeOpen = useCallback((): boolean => {
-    const attached = isWorkingFileAttached();
-    const dirty = isWorkingFileDirty();
-    const unsavedWithoutFile = !attached && boardHasBackupContent();
-    if (!dirty && !unsavedWithoutFile) return true;
-    window.alert(
-      attached
-        ? "Es gibt ungespeicherte Änderungen. Bitte zuerst speichern, bevor du eine andere Datei oder ein Backup öffnest."
-        : "Das Board ist noch nicht gespeichert. Bitte zuerst „Speichern unter…“ wählen, bevor du eine andere Datei oder ein Backup öffnest.",
-    );
-    setDataStoragePanelOpen(true);
-    return false;
-  }, []);
+  const ensureSavedBeforeOpen = useCallback(async (): Promise<boolean> => {
+    const ok = await promptUnsavedBeforeOpen();
+    if (!ok) setDataStoragePanelOpen(true);
+    return ok;
+  }, [promptUnsavedBeforeOpen]);
+
+  const handleDiscardWorkingFileLink = useCallback(() => {
+    void (async () => {
+      const ok = window.confirm(
+        "Arbeitsdatei-Verknüpfung aufheben?\n\nDer Editor behält den aktuellen Stand im Tab. Nicht in die Datei geschriebene Änderungen gehen auf der Festplatte verloren (dort bleibt der zuletzt gespeicherte Inhalt).\n\nFortfahren?",
+      );
+      if (!ok) return;
+      allowBoardReplaceOnceRef.current = true;
+      await abandonUnsavedWorkingFile();
+    })();
+  }, [abandonUnsavedWorkingFile]);
 
   const beginAttachWorkingFile = useCallback(
     (createNew: boolean, options?: { skipConfirm?: boolean }) => {
-      if (createNew) {
+      void (async () => {
+        if (createNew) {
+          if (prefersBrowserFilePicker()) {
+            setWorkingFileSetupOpen(false);
+            await attachWorkingFileLink(true);
+            return;
+          }
+          if (!isWorkingFileSupported()) {
+            window.alert(fileSystemAccessUnavailableMessage());
+            return;
+          }
+          runAttachWorkingFileWithBusy(true);
+          return;
+        }
+
+        if (!(await ensureSavedBeforeOpen())) return;
+
+        if (!options?.skipConfirm && isWorkingFileAttached()) {
+          setOpenWorkingFileConfirmOpen(true);
+          return;
+        }
+        setWorkingFileSetupOpen(false);
+        if (isWorkingFileSupported()) {
+          runAttachWorkingFileWithBusy(false);
+          return;
+        }
         if (prefersBrowserFilePicker()) {
-          setWorkingFileSetupOpen(false);
-          void attachWorkingFileLink(true);
+          workingFilePickRef.current?.click();
           return;
         }
-        if (!isWorkingFileSupported()) {
-          window.alert(fileSystemAccessUnavailableMessage());
-          return;
-        }
-        runAttachWorkingFileWithBusy(true);
-        return;
-      }
-
-      if (!isWorkingFileAttached() && boardHasBackupContent()) {
-        if (!ensureSavedBeforeOpen()) return;
-      }
-
-      if (!options?.skipConfirm && isWorkingFileAttached()) {
-        setOpenWorkingFileConfirmOpen(true);
-        return;
-      }
-      setWorkingFileSetupOpen(false);
-      if (isWorkingFileSupported()) {
-        runAttachWorkingFileWithBusy(false);
-        return;
-      }
-      if (prefersBrowserFilePicker()) {
-        workingFilePickRef.current?.click();
-        return;
-      }
-      window.alert(fileSystemAccessUnavailableMessage());
+        window.alert(fileSystemAccessUnavailableMessage());
+      })();
     },
     [attachWorkingFileLink, ensureSavedBeforeOpen, runAttachWorkingFileWithBusy],
   );
@@ -749,7 +837,7 @@ export function TaskBoard() {
 
   const handleOpenRecentWorkingFile = useCallback(
     async (handle: FileSystemFileHandle) => {
-      if (!ensureSavedBeforeOpen()) return;
+      if (!(await ensureSavedBeforeOpen())) return;
       setStoragePanelBusy(true);
       try {
         const permitted = await requestWorkingFilePermission(handle);
@@ -797,16 +885,17 @@ export function TaskBoard() {
         setWorkingFileName(getWorkingFileLabel());
         setWorkingFileSetupOpen(false);
         setDataStoragePanelOpen(false);
+        clearBoardReplaceBypass();
       } finally {
         setStoragePanelBusy(false);
       }
     },
-    [boardSnapshotTextFromStore, ensureSavedBeforeOpen],
+    [clearBoardReplaceBypass, ensureSavedBeforeOpen],
   );
 
   const handleOpenLocalBackup = useCallback(
     async (backupId: string) => {
-      if (!ensureSavedBeforeOpen()) return;
+      if (!(await ensureSavedBeforeOpen())) return;
       setStoragePanelBusy(true);
       try {
         const record = await getLocalBackup(backupId);
@@ -822,11 +911,12 @@ export function TaskBoard() {
         setWorkingFileDirty(false);
         setDataStoragePanelOpen(false);
         setPostImportSaveOpen(true);
+        clearBoardReplaceBypass();
       } finally {
         setStoragePanelBusy(false);
       }
     },
-    [ensureSavedBeforeOpen],
+    [clearBoardReplaceBypass, ensureSavedBeforeOpen],
   );
 
   const handleBackupIntervalChange = useCallback((minutes: BackupIntervalMinutes) => {
@@ -2191,6 +2281,7 @@ export function TaskBoard() {
         onDirtyChange={onWorkingFileDirtyChange}
         onSavingChange={setWorkingFileSaving}
         onNeedsFileSetup={onNeedsWorkingFileSetup}
+        onPersistPausedChange={setWorkingFilePersistPaused}
       />
       <div className="flex min-h-0 flex-1 flex-col">
         <DndContext
@@ -2504,6 +2595,24 @@ export function TaskBoard() {
           setClearClipboardConfirmOpen(false);
         }}
       />
+      <UnsavedChangesDialog
+        open={unsavedGateOpen}
+        busy={unsavedGateBusy}
+        title={
+          isWorkingFileAttached()
+            ? "Ungespeicherte Änderungen"
+            : "Board noch ohne Arbeitsdatei"
+        }
+        message={
+          isWorkingFileAttached()
+            ? "Änderungen konnten nicht oder noch nicht in die Arbeitsdatei geschrieben werden.\n\nSpeichern erneut versuchen, oder verwerfen und eine andere Datei öffnen — nicht gespeicherte Änderungen an der bisherigen Datei gehen dann verloren."
+            : "Der aktuelle Stand liegt nur in diesem Tab.\n\n„Speichern“ legt eine Datei an, oder verwerfen und eine andere Quelle öffnen."
+        }
+        showSave={isWorkingFileSupported()}
+        onCancel={handleUnsavedGateCancel}
+        onDiscard={handleUnsavedGateDiscard}
+        onSave={handleUnsavedGateSave}
+      />
       <ConfirmDialog
         open={openWorkingFileConfirmOpen}
         title="Bestehende Arbeitsdatei öffnen?"
@@ -2579,7 +2688,9 @@ export function TaskBoard() {
         workingFileDirty={workingFileDirty}
         workingFileSaving={workingFileSaving}
         mustSaveBeforeOpen={
-          workingFileDirty || (!workingFileAttached && boardHasBackupContent())
+          workingFileDirty ||
+          (workingFileAttached && workingFilePersistPaused) ||
+          (!workingFileAttached && boardHasBackupContent())
         }
         backupIntervalMinutes={backupIntervalMinutes}
         backupHistoryMode={backupHistoryMode}
@@ -2591,20 +2702,25 @@ export function TaskBoard() {
         onOpenWorkingFile={() => beginAttachWorkingFile(false)}
         onCreateWorkingFile={() => beginAttachWorkingFile(true)}
         onChangeWorkingFile={handleChangeWorkingFile}
+        onDiscardWorkingFile={handleDiscardWorkingFileLink}
         onSaveWorkingFileAs={() => void handleSaveWorkingFileAs()}
         onOpenRecentWorkingFile={(handle) => void handleOpenRecentWorkingFile(handle)}
         onOpenLocalBackup={(id) => void handleOpenLocalBackup(id)}
         mobileWorkingFileMode={isMobileWorkingFileMode()}
         onExportWorkingFileForSync={handleExportWorkingFileForSync}
         onRestoreBackupFile={() => {
-          if (!ensureSavedBeforeOpen()) return;
-          setDataStoragePanelOpen(false);
-          importFileRef.current?.click();
+          void (async () => {
+            if (!(await ensureSavedBeforeOpen())) return;
+            setDataStoragePanelOpen(false);
+            importFileRef.current?.click();
+          })();
         }}
         onRestoreBackupPaste={() => {
-          if (!ensureSavedBeforeOpen()) return;
-          setDataStoragePanelOpen(false);
-          setPasteImportOpen(true);
+          void (async () => {
+            if (!(await ensureSavedBeforeOpen())) return;
+            setDataStoragePanelOpen(false);
+            setPasteImportOpen(true);
+          })();
         }}
         onExportMindmap={() => {
           handleExportMindmapMm();
