@@ -12,6 +12,7 @@ import {
   boardJsonFromStoreState,
   boardPersistKeyFromStoreState,
 } from "@/lib/file-board-reconcile";
+import { shouldDeferInitialBoardLoad } from "@/lib/embed-host-query";
 import { classifyExternalWorkingFile } from "@/lib/working-file-external-sync";
 import { boardJsonHasContent } from "@/lib/working-file-write-fence";
 import {
@@ -371,6 +372,11 @@ export function WorkingFileSync({
     const hydrateFromWorkingFileOnce = async (): Promise<void> => {
       if (wasWorkingFileSessionHydrated()) return;
 
+      if (shouldDeferInitialBoardLoad()) {
+        markWorkingFileSessionHydrated();
+        return;
+      }
+
       const handle = getWorkingFileHandle();
       if (handle) {
         const snap = await readWorkingFileSnapshot(handle);
@@ -419,7 +425,11 @@ export function WorkingFileSync({
         return;
       }
 
-      callbacksRef.current.onNeedsFileSetup?.();
+      if (!shouldDeferInitialBoardLoad()) {
+        callbacksRef.current.onNeedsFileSetup?.();
+      } else {
+        markWorkingFileSessionHydrated();
+      }
     };
 
     const addExternalListener = (target: EventTarget, type: string, listener: () => void) => {
@@ -433,6 +443,7 @@ export function WorkingFileSync({
       const preferred = resolvePreferredWorkingFileName();
       const preferredWf = resolvePreferredWorkingFileId();
       if (
+        !shouldDeferInitialBoardLoad() &&
         !isAutoRestoreWorkingFileDisabled() &&
         (mayAutoRestoreWorkingFileFromStorage() || preferred || preferredWf)
       ) {

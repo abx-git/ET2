@@ -22,6 +22,7 @@ import {
   disableAutoRestoreWorkingFile,
   enableAutoRestoreWorkingFile,
   isAutoRestoreWorkingFileDisabled,
+  isExplicitLegacyFilenameUrlBookmark,
   normalizeWorkingFilename,
   resolvePreferredWorkingFileId,
   resolvePreferredWorkingFileName,
@@ -613,8 +614,9 @@ async function idbPutMobileCopy(record: MobileWorkingCopyRecord): Promise<void> 
 async function idbGetMobileCopy(
   preferredWf?: string | null,
   preferredFileName?: string | null,
+  opts?: { allowNameIndex?: boolean },
 ): Promise<MobileWorkingCopyRecord | null> {
-  const wf = await idbResolveWf(preferredWf, preferredFileName);
+  const wf = await idbResolveWf(preferredWf, preferredFileName, opts);
   if (wf) {
     const keyed = await idbGet<MobileWorkingCopyRecord>(workingFileMobileIdbKey(wf));
     if (keyed) return keyed;
@@ -1633,7 +1635,14 @@ export async function restoreWorkingFileFromDisk(
     return null;
   }
 
-  const persisted = await idbGetMobileCopy(preferredId, preferredName);
+  const allowNameIndex =
+    !preferredId?.trim() &&
+    Boolean(preferredName?.trim()) &&
+    isExplicitLegacyFilenameUrlBookmark();
+
+  const persisted = await idbGetMobileCopy(preferredId, preferredName, {
+    allowNameIndex,
+  });
   if (persisted?.fileName?.trim()) {
     const persistedWf = persisted.wf?.trim() || preferredId;
     if (
@@ -1660,7 +1669,7 @@ export async function restoreWorkingFileFromDisk(
     return null;
   }
 
-  const handle = await idbGetHandle(preferredId, preferredName, { allowNameIndex: false });
+  const handle = await idbGetHandle(preferredId, preferredName, { allowNameIndex });
   if (!handle) {
     if (mobileWorkingFileName) syncTabContextAndWriter(mobileWorkingFileName, activeWorkingFileId);
     return null;

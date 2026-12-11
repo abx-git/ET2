@@ -204,6 +204,21 @@ export function resolvePreferredWorkingFileName(): string | null {
   return readFilenameFromUrl();
 }
 
+/** Legacy bookmark: `?filename=` without `?wf=` — safe to resolve via basename index once. */
+export function isExplicitLegacyFilenameUrlBookmark(search?: string): boolean {
+  const raw =
+    search ??
+    (typeof window !== "undefined" ? window.location.search : "");
+  try {
+    const params = new URLSearchParams(raw.startsWith("?") ? raw.slice(1) : raw);
+    const legacy = params.get(WORKING_FILE_URL_PARAM)?.trim();
+    if (!legacy) return false;
+    return !params.get(WORKING_FILE_ID_URL_PARAM)?.trim();
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Bind this tab's document: `wf` is identity, `label` is UI/title only.
  * Cleared with `bindTabWorkingFile(null)`.

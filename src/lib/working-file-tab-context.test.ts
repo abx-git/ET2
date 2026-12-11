@@ -4,6 +4,7 @@ import {
   bindTabWorkingFile,
   getOrCreateTabSessionId,
   getTabWorkingFileContext,
+  isExplicitLegacyFilenameUrlBookmark,
   normalizeWorkingFilename,
   readFilenameFromUrl,
   readWorkingFileIdFromUrl,
@@ -101,6 +102,14 @@ describe("working-file-tab-context", () => {
     expect(readFilenameFromUrl("?filename=alpha.storm.json&room=ABCD")).toBe("alpha.storm.json");
     expect(readWorkingFileIdFromUrl("?filename=a&wf=slot-1")).toBe("slot-1");
     expect(readFilenameFromUrl("?room=ABCD")).toBe(null);
+  });
+
+  it("detects legacy filename-only bookmarks for basename restore", () => {
+    expect(isExplicitLegacyFilenameUrlBookmark("?filename=alpha.storm.json")).toBe(true);
+    expect(isExplicitLegacyFilenameUrlBookmark("?wf=slot-1&filename=alpha.storm.json")).toBe(
+      false,
+    );
+    expect(isExplicitLegacyFilenameUrlBookmark("?room=ABCD")).toBe(false);
   });
 
   it("syncs only wf into the URL and strips legacy filename", () => {
