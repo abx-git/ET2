@@ -85,11 +85,9 @@ export interface CanvasToolbarProps {
 
 const iconClass = "h-3.5 w-3.5 shrink-0";
 
-const btnClass =
-  "flex h-7 items-center justify-center gap-1 rounded-md px-1.5 text-[11px] font-medium text-slate-600 transition hover:bg-white hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-35";
+const btnClass = "et2-canvas-btn";
 
-const menuItemClass =
-  "flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left text-xs font-medium text-slate-700 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50";
+const menuItemClass = "et2-canvas-menu-item";
 
 const ALIGN_ICONS: Record<AlignMode, typeof AlignStartHorizontal> = {
   left: AlignStartVertical,
@@ -105,7 +103,7 @@ const ALIGN_ICONS: Record<AlignMode, typeof AlignStartHorizontal> = {
 };
 
 function ToolbarDivider() {
-  return <span className="mx-0.5 hidden h-4 w-px bg-slate-200 sm:block" aria-hidden />;
+  return <span className="mx-0.5 hidden h-4 w-px bg-[var(--border)] sm:block" aria-hidden />;
 }
 
 function ToolbarMenu({
@@ -127,7 +125,7 @@ function ToolbarMenu({
       id={id}
       role="menu"
       className={[
-        "absolute top-full z-40 mt-1 origin-top rounded-xl border border-slate-200/90 bg-white p-1 shadow-lg shadow-slate-900/10",
+        "et2-canvas-menu origin-top",
         widthClass,
         align === "right" ? "right-0" : "left-0",
       ].join(" ")}
@@ -213,7 +211,7 @@ export function CanvasToolbar({
   return (
     <div
       ref={rootRef}
-      className="flex flex-wrap items-center gap-0.5 border-b border-slate-200 bg-slate-50 px-2 py-1"
+      className="et2-canvas-toolbar"
     >
       <div
         className={[

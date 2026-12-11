@@ -285,7 +285,7 @@ export function FilterResultsDialog({ open, onClose, onSelectNode }: FilterResul
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-sm"
+      className="et2-dialog-overlay"
       role="presentation"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -295,16 +295,16 @@ export function FilterResultsDialog({ open, onClose, onSelectNode }: FilterResul
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[min(92vh,44rem)] w-full max-w-2xl flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+        className="et2-dialog et2-dialog-lg flex max-h-[min(92vh,44rem)] w-full flex-col overflow-hidden"
         onMouseDown={(e) => e.stopPropagation()}
       >
-        <div className="shrink-0 border-b border-slate-100 px-4 py-3">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="et2-dialog-header !items-center">
+          <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-3">
             <div className="min-w-0">
-              <h2 id={titleId} className="text-sm font-semibold text-slate-900">
+              <h2 id={titleId} className="et2-dialog-title">
                 {filterMode ? "Treffer" : "Alle Termine"}
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="et2-dialog-subtitle mt-1 text-xs">
                 {filterMode ? (
                   <>
                     Karten zum aktuellen Filter
@@ -329,11 +329,7 @@ export function FilterResultsDialog({ open, onClose, onSelectNode }: FilterResul
                 )}
               </p>
             </div>
-            <div
-              className="flex rounded-lg border border-slate-200 bg-slate-50 p-0.5"
-              role="tablist"
-              aria-label="Ansicht"
-            >
+            <div className="et2-segmented shrink-0" role="tablist" aria-label="Ansicht">
               {(
                 [
                   { id: "list" as const, label: "Liste" },
@@ -347,10 +343,8 @@ export function FilterResultsDialog({ open, onClose, onSelectNode }: FilterResul
                   aria-selected={view === tab.id}
                   onClick={() => setView(tab.id)}
                   className={[
-                    "rounded-md px-2.5 py-1 text-[11px] font-medium transition",
-                    view === tab.id
-                      ? "bg-white text-slate-900 shadow-sm"
-                      : "text-slate-500 hover:text-slate-700",
+                    "et2-segment text-[11px]",
+                    view === tab.id ? "et2-segment-active" : "",
                   ].join(" ")}
                 >
                   {tab.label}
@@ -442,19 +436,15 @@ export function FilterResultsDialog({ open, onClose, onSelectNode }: FilterResul
           )}
         </div>
 
-        <div className="flex shrink-0 justify-end gap-2 border-t border-slate-100 px-4 py-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-          >
+        <div className="et2-dialog-footer justify-end">
+          <button type="button" onClick={onClose} className="et2-btn px-3 py-1.5 text-xs">
             Schließen
           </button>
           {view === "export" ? (
             <button
               type="button"
               onClick={() => void handleCopy()}
-              className="rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800"
+              className="et2-btn-accent px-3 py-1.5 text-xs"
             >
               {copied ? "Kopiert" : "In Zwischenablage kopieren"}
             </button>
