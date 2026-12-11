@@ -148,7 +148,7 @@ export function TaskListDetailPanel({
 
   return (
     <aside
-      className="et2-panel group/detail-panel relative flex shrink-0 flex-col border-l"
+      className="et2-panel group/detail-panel relative flex max-w-[min(640px,46vw)] shrink-0 flex-col border-l"
       style={{ width: panelWidth }}
       aria-label="Aufgabendetails"
       data-task-list-detail-panel

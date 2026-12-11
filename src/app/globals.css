@@ -192,7 +192,9 @@ body {
     border-radius: var(--radius-md);
     background: color-mix(in srgb, var(--list-card) 94%, var(--list-bg));
     box-shadow: var(--list-shadow);
-    overflow: hidden;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 
   /* —— ET2 Atelier UI primitives —— */
