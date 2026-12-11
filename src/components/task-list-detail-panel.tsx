@@ -2,9 +2,15 @@
 
 import type { MDXEditorMethods } from "@mdxeditor/editor";
 import { Check, Copy, Maximize2, Trash2, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 import { NoteMarkdownEditor } from "@/components/note-markdown-editor";
+import {
+  clampListDetailPanelWidth,
+  LIST_DETAIL_PANEL_DEFAULT_WIDTH,
+  readListDetailPanelWidth,
+  writeListDetailPanelWidth,
+} from "@/lib/list-detail-panel-width";
 import { formatTaskIdForDisplay, isLoxTaskId } from "@/lib/task-id";
 import { isCardNode, isNoteNode, normalizeNoteMarkdown } from "@/lib/tree-node-kind";
 import { findNodeById } from "@/lib/tree-utils";
@@ -41,7 +47,61 @@ export function TaskListDetailPanel({
   const [markdownSeed, setMarkdownSeed] = useState("");
   const [editorKey, setEditorKey] = useState(0);
   const [idCopied, setIdCopied] = useState(false);
+  const [panelWidth, setPanelWidth] = useState(LIST_DETAIL_PANEL_DEFAULT_WIDTH);
+  const [resizing, setResizing] = useState(false);
   const editorRef = useRef<MDXEditorMethods>(null);
+  const resizeRef = useRef<{ startX: number; startWidth: number } | null>(null);
+
+  useEffect(() => {
+    setPanelWidth(readListDetailPanelWidth());
+  }, []);
+
+  useEffect(() => {
+    if (!resizing) return;
+    const prevCursor = document.body.style.cursor;
+    const prevSelect = document.body.style.userSelect;
+    document.body.style.cursor = "ew-resize";
+    document.body.style.userSelect = "none";
+    return () => {
+      document.body.style.cursor = prevCursor;
+      document.body.style.userSelect = prevSelect;
+    };
+  }, [resizing]);
+
+  const onResizePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    resizeRef.current = { startX: e.clientX, startWidth: panelWidth };
+    setResizing(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+
+    const onMove = (ev: PointerEvent) => {
+      const start = resizeRef.current;
+      if (!start) return;
+      const next = clampListDetailPanelWidth(start.startWidth + (ev.clientX - start.startX));
+      setPanelWidth(next);
+    };
+
+    const onUp = (ev: PointerEvent) => {
+      const start = resizeRef.current;
+      resizeRef.current = null;
+      setResizing(false);
+      if (start) {
+        const next = clampListDetailPanelWidth(start.startWidth + (ev.clientX - start.startX));
+        writeListDetailPanelWidth(next);
+        setPanelWidth(next);
+      }
+      e.currentTarget.releasePointerCapture(ev.pointerId);
+      e.currentTarget.removeEventListener("pointermove", onMove);
+      e.currentTarget.removeEventListener("pointerup", onUp);
+      e.currentTarget.removeEventListener("pointercancel", onUp);
+    };
+
+    e.currentTarget.addEventListener("pointermove", onMove);
+    e.currentTarget.addEventListener("pointerup", onUp);
+    e.currentTarget.addEventListener("pointercancel", onUp);
+  };
 
   useEffect(() => {
     if (!node) return;
@@ -89,10 +149,24 @@ export function TaskListDetailPanel({
 
   return (
     <aside
-      className="flex w-80 shrink-0 flex-col border-l border-[var(--border)] bg-[var(--panel-solid)] text-[var(--text)] md:w-96"
+      className="group/detail-panel relative flex shrink-0 flex-col border-l border-[var(--border)] bg-[var(--panel-solid)] text-[var(--text)]"
+      style={{ width: panelWidth }}
       aria-label="Aufgabendetails"
       data-task-list-detail-panel
     >
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Panelbreite anpassen"
+        title="Breite ziehen"
+        className={[
+          "absolute right-0 top-0 z-10 h-full w-2 translate-x-1/2 touch-none cursor-ew-resize",
+          "after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-[var(--border)] after:opacity-0 after:transition-opacity",
+          "hover:after:opacity-100",
+          resizing ? "after:opacity-100 after:bg-sky-500/80" : "group-hover/detail-panel:after:opacity-60",
+        ].join(" ")}
+        onPointerDown={onResizePointerDown}
+      />
       <div className="flex shrink-0 items-start gap-2 border-b border-[var(--border)] px-3 py-2.5">
         <div className="min-w-0 flex-1">
           <h2 className="text-sm font-semibold text-[var(--text)]">
