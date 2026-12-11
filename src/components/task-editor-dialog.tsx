@@ -458,12 +458,9 @@ export function TaskEditorDialog({ open, nodeId, onClose, onSave, onRequestDelet
 
             {v.description ? (
               <div>
-                <div className="flex items-baseline justify-between gap-2">
-                  <label htmlFor="task-desc" className={labelClass}>
-                    Beschreibung
-                  </label>
-                  <span className="text-[10px] text-slate-400">WYSIWYG · Quelltext in der Toolbar</span>
-                </div>
+                <label htmlFor="task-desc" className={labelClass}>
+                  Beschreibung
+                </label>
                 <div
                   id="task-desc"
                   className="note-mdx-editor mt-1 flex h-[16rem] flex-col overflow-hidden rounded-lg border border-slate-200 focus-within:border-sky-300 focus-within:ring-2 focus-within:ring-sky-500/25 sm:h-[18rem]"

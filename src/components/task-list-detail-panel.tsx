@@ -224,7 +224,7 @@ export function TaskListDetailPanel({
         </button>
       </div>
 
-      <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-3 py-3">
+      <div className="flex min-h-0 flex-1 flex-col overflow-hidden px-2 py-3">
         {!node || (!isNote && !isCard) ? (
           <p className="text-xs leading-relaxed text-[var(--muted)]">
             Eintrag nicht gefunden oder nicht bearbeitbar.
@@ -257,7 +257,7 @@ export function TaskListDetailPanel({
                 {isNote ? "Notiz" : "Beschreibung / Notizen"}
               </label>
               <div
-                className="et2-detail-surface mt-1"
+                className="et2-detail-surface mt-1 w-full min-w-0"
                 style={{ colorScheme: "light" }}
                 onBlur={(e) => {
                   if (!e.currentTarget.contains(e.relatedTarget as Node | null)) commitMarkdown();
@@ -267,8 +267,8 @@ export function TaskListDetailPanel({
                   key={`${nodeId}-${editorKey}`}
                   ref={editorRef}
                   markdown={markdownSeed}
-                  className="note-mdx-editor et2-detail-mdx-editor min-h-0 flex-1"
-                  contentEditableClassName="note-mdx-content min-h-[8rem] px-3 py-2 text-sm leading-relaxed outline-none"
+                  className="note-mdx-editor et2-detail-mdx-editor min-h-0 w-full flex-1"
+                  contentEditableClassName="note-mdx-content min-h-[8rem] w-full px-2 py-2 text-sm leading-relaxed outline-none"
                 />
               </div>
             </div>
