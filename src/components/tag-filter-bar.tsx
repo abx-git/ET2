@@ -339,21 +339,19 @@ function ColorFilterChip({
       type="button"
       onClick={onClick}
       className={[
-        chipBase,
-        "gap-1 transition",
+        "relative inline-flex h-5 w-5 shrink-0 items-center justify-center rounded border-2 transition",
+        cardColorSwatchClass(color),
         active
-          ? "border-sky-400/90 bg-white text-slate-800"
-          : "border-slate-300 bg-white text-slate-700 hover:border-sky-400",
+          ? "border-sky-500 ring-2 ring-sky-400/80"
+          : "border-slate-200/90 hover:border-sky-400 hover:ring-2 hover:ring-sky-300/50",
       ].join(" ")}
       title={active ? "Filter entfernen" : `Nach Farbe „${label}“ filtern`}
       aria-label={active ? `Farbfilter „${label}“ entfernen` : `Nach Farbe „${label}“ filtern`}
+      aria-pressed={active}
     >
-      <span
-        className={["h-2.5 w-2.5 shrink-0 rounded-sm", cardColorSwatchClass(color)].join(" ")}
-        aria-hidden
-      />
-      {label}
-      {active ? <X className="h-3 w-3 opacity-70" aria-hidden /> : null}
+      {active ? (
+        <X className="h-3 w-3 text-white drop-shadow-[0_0_1px_rgba(0,0,0,0.85)]" aria-hidden />
+      ) : null}
     </button>
   );
 }
