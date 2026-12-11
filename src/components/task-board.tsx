@@ -166,7 +166,7 @@ import {
 import { defaultCardSize } from "@/lib/card-type-registry";
 import { screenToWorld } from "@/lib/canvas-viewport";
 import { saveClipboardLinkToCard } from "@/lib/paste-card-link-from-clipboard";
-import { isNoteNode, nodeDisplayTitle } from "@/lib/tree-node-kind";
+import { isCardNode, isNoteNode, nodeDisplayTitle } from "@/lib/tree-node-kind";
 import {
   dataStorageButtonClassName,
   deriveStorageDisplayStatus,
@@ -207,6 +207,7 @@ import { TagRenameDialog } from "./tag-rename-dialog";
 import { WorkingFileSync } from "./working-file-sync";
 import { WorkingFileSetupDialog } from "./working-file-setup-dialog";
 import { DataStoragePanel } from "./data-storage-panel";
+import { TaskListDetailPanel } from "./task-list-detail-panel";
 import { PostImportSaveDialog } from "./post-import-save-dialog";
 import { TaskEditorDialog } from "./task-editor-dialog";
 import { NoteEditorDialog } from "./note-editor-dialog";
@@ -330,6 +331,7 @@ export function TaskBoard() {
   const lastDragPointerRef = useRef<{ x: number; y: number } | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [editorNodeId, setEditorNodeId] = useState<string | null>(null);
+  const [detailPanelNodeId, setDetailPanelNodeId] = useState<string | null>(null);
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [pendingTransfer, setPendingTransfer] = useState<{
     kind: "copy" | "move";
@@ -952,18 +954,45 @@ export function TaskBoard() {
     setEditorNodeId(null);
   };
 
+  const openDetailPanel = useCallback((nodeId: string) => {
+    setTitleEditNodeId(null);
+    setDetailPanelNodeId(nodeId);
+  }, []);
+
+  const closeDetailPanel = useCallback(() => {
+    setDetailPanelNodeId(null);
+  }, []);
+
+  const openFullEditorFromPanel = useCallback(
+    (id: string) => {
+      openEditor(id);
+    },
+    [],
+  );
+
   const handleOpenDetails = (nodeId: string) => {
+    if (boardViewMode === "list" && !lightModeEnabled) {
+      openDetailPanel(nodeId);
+      return;
+    }
     setTitleEditNodeId(null);
     openEditor(nodeId);
   };
 
-  const beginEditingNewNote = useCallback((id: string) => {
-    setSearchFocusNodeId(null);
-    setKeyboardFocusNodeId(id);
-    setScrollToNodeId(id);
-    setEditorNodeId(id);
-    setEditorOpen(true);
-  }, [setKeyboardFocusNodeId]);
+  const beginEditingNewNote = useCallback(
+    (id: string) => {
+      setSearchFocusNodeId(null);
+      setKeyboardFocusNodeId(id);
+      setScrollToNodeId(id);
+      if (!lightModeEnabled && boardViewMode === "list") {
+        setDetailPanelNodeId(id);
+        return;
+      }
+      setEditorNodeId(id);
+      setEditorOpen(true);
+    },
+    [setKeyboardFocusNodeId, lightModeEnabled, boardViewMode],
+  );
 
   /** Neue Karte: Fokus + Titel sofort editierbar. */
   const beginEditingNewCard = useCallback((id: string) => {
@@ -1716,8 +1745,23 @@ export function TaskBoard() {
       if (e.key === "F2") {
         e.preventDefault();
         setTitleEditNodeId(null);
+        if (!lightModeEnabled && boardViewMode === "list") {
+          setDetailPanelNodeId(currentId);
+          return;
+        }
         setEditorNodeId(currentId);
         setEditorOpen(true);
+        return;
+      }
+
+      if (
+        e.key === "Escape" &&
+        !lightModeEnabled &&
+        boardViewMode === "list" &&
+        detailPanelNodeId
+      ) {
+        e.preventDefault();
+        setDetailPanelNodeId(null);
         return;
       }
 
@@ -1758,6 +1802,7 @@ export function TaskBoard() {
     cardInteractionMode,
     lightModeEnabled,
     boardViewMode,
+    detailPanelNodeId,
     moveCardWithKeyboard,
     contextNodeId,
     drillUp,
@@ -1824,6 +1869,35 @@ export function TaskBoard() {
       setEditorNodeId(null);
     }
   }, [roots, searchFocusNodeId, titleEditNodeId, editorNodeId]);
+
+  useEffect(() => {
+    if (boardViewMode !== "list" || lightModeEnabled) {
+      setDetailPanelNodeId(null);
+    }
+  }, [boardViewMode, lightModeEnabled]);
+
+  useEffect(() => {
+    if (!detailPanelNodeId) return;
+    if (!findNodeById(roots, detailPanelNodeId)) {
+      setDetailPanelNodeId(null);
+    }
+  }, [roots, detailPanelNodeId]);
+
+  useEffect(() => {
+    if (!detailPanelNodeId || lightModeEnabled || boardViewMode !== "list") return;
+    if (!keyboardFocusNodeId) return;
+    const focused = findNodeById(roots, keyboardFocusNodeId);
+    if (!focused || (!isNoteNode(focused) && !isCardNode(focused))) return;
+    if (keyboardFocusNodeId !== detailPanelNodeId) {
+      setDetailPanelNodeId(keyboardFocusNodeId);
+    }
+  }, [
+    keyboardFocusNodeId,
+    detailPanelNodeId,
+    roots,
+    lightModeEnabled,
+    boardViewMode,
+  ]);
 
   const boardJsonExportText = useMemo(() => {
     const s = useTaskTreeStore.getState();
@@ -2394,6 +2468,14 @@ export function TaskBoard() {
                       renderPane(activePane)
                     )}
                   </div>
+                  {detailPanelNodeId && boardViewMode === "list" ? (
+                    <TaskListDetailPanel
+                      nodeId={detailPanelNodeId}
+                      onClose={closeDetailPanel}
+                      onOpenFullEditor={openFullEditorFromPanel}
+                      onRequestDelete={handleRequestDelete}
+                    />
+                  ) : null}
                   <ClipboardSidebar
                     open={clipboardOpen}
                     roots={clipboardRoots}
@@ -2824,6 +2906,7 @@ export function TaskBoard() {
           if (!id) return;
           removeCard(id);
           if (editing === id) closeEditor();
+          if (detailPanelNodeId === id) setDetailPanelNodeId(null);
           if (nextFocus) {
             setKeyboardFocusNodeId(nextFocus);
             setScrollToNodeId(nextFocus);
