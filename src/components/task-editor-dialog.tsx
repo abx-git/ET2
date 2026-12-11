@@ -48,9 +48,8 @@ function splitTagInput(raw: string): string[] {
     .filter(Boolean);
 }
 
-const fieldClass =
-  "mt-1 w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 outline-none ring-sky-500/25 placeholder:text-slate-400 focus:border-sky-300 focus:ring-2";
-const labelClass = "block text-[11px] font-medium text-slate-500";
+const fieldClass = "et2-field text-sm";
+const labelClass = "et2-field-label";
 
 export type TaskEditorSaveMeta = { addSiblingAfter?: boolean };
 
@@ -256,7 +255,7 @@ export function TaskEditorDialog({ open, nodeId, onClose, onSave, onRequestDelet
 
   const dialog = (
     <div
-      className="fixed inset-0 z-[1100] flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="et2-dialog-overlay"
       role="presentation"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -267,7 +266,7 @@ export function TaskEditorDialog({ open, nodeId, onClose, onSave, onRequestDelet
         aria-modal="true"
         aria-labelledby="task-editor-title"
         className={[
-          "flex w-full flex-col overflow-hidden rounded-t-2xl border border-slate-200/90 bg-white text-slate-900 shadow-2xl shadow-slate-900/15 touch-manipulation sm:rounded-2xl",
+          "et2-dialog et2-dialog-lg flex max-h-[min(92dvh,48rem)] w-full flex-col overflow-hidden sm:max-h-[min(88vh,48rem)]",
           v.description
             ? "max-h-[min(92dvh,48rem)] max-w-2xl sm:max-h-[min(88vh,48rem)]"
             : "max-h-[min(92dvh,40rem)] max-w-md sm:max-h-[min(88vh,40rem)]",
@@ -276,10 +275,10 @@ export function TaskEditorDialog({ open, nodeId, onClose, onSave, onRequestDelet
         onPointerDown={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex shrink-0 items-start gap-3 border-b border-slate-100 px-4 pb-3 pt-3.5">
+        <div className="et2-dialog-header">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h2 id="task-editor-title" className="text-sm font-semibold text-slate-900">
+              <h2 id="task-editor-title" className="et2-dialog-title">
                 Details
               </h2>
               <button
@@ -303,7 +302,7 @@ export function TaskEditorDialog({ open, nodeId, onClose, onSave, onRequestDelet
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="et2-icon-btn shrink-0"
             aria-label="Schließen"
           >
             <X className="h-4 w-4" aria-hidden />
@@ -357,7 +356,9 @@ export function TaskEditorDialog({ open, nodeId, onClose, onSave, onRequestDelet
                   onClick={() => setCardColor(undefined)}
                   className={[
                     "flex h-6 w-6 items-center justify-center rounded-full border bg-white text-[9px] text-slate-400 transition",
-                    !cardColor ? "border-sky-500 ring-2 ring-sky-200" : "border-slate-200 hover:border-slate-300",
+                    !cardColor
+                      ? "border-[var(--accent)] ring-2 ring-[var(--accent-soft)]"
+                      : "border-[var(--border)] hover:border-[var(--accent)]",
                   ].join(" ")}
                   title="Keine Farbe"
                   aria-label="Keine Farbe"
@@ -374,8 +375,8 @@ export function TaskEditorDialog({ open, nodeId, onClose, onSave, onRequestDelet
                       "h-6 w-6 rounded-full transition",
                       opt.swatchClass,
                       cardColor === opt.id
-                        ? "ring-2 ring-sky-400 ring-offset-1"
-                        : "hover:ring-1 hover:ring-slate-300",
+                        ? "ring-2 ring-[var(--accent)] ring-offset-1"
+                        : "hover:ring-1 hover:ring-[var(--border)]",
                     ].join(" ")}
                     title={opt.label}
                     aria-label={opt.label}
@@ -393,7 +394,9 @@ export function TaskEditorDialog({ open, nodeId, onClose, onSave, onRequestDelet
                   onClick={() => setCardIcon(undefined)}
                   className={[
                     "flex h-7 w-7 items-center justify-center rounded-full border bg-white text-[10px] text-slate-400 transition",
-                    !cardIcon ? "border-sky-500 ring-2 ring-sky-200" : "border-slate-200 hover:border-slate-300",
+                    !cardIcon
+                      ? "border-[var(--accent)] ring-2 ring-[var(--accent-soft)]"
+                      : "border-[var(--border)] hover:border-[var(--accent)]",
                   ].join(" ")}
                   title="Kein Icon"
                   aria-label="Kein Icon"
@@ -409,8 +412,8 @@ export function TaskEditorDialog({ open, nodeId, onClose, onSave, onRequestDelet
                     className={[
                       "flex h-7 w-7 items-center justify-center rounded-full transition",
                       cardIcon === opt.id
-                        ? "ring-2 ring-sky-400 ring-offset-1"
-                        : "hover:ring-1 hover:ring-slate-300",
+                        ? "ring-2 ring-[var(--accent)] ring-offset-1"
+                        : "hover:ring-1 hover:ring-[var(--border)]",
                     ].join(" ")}
                     title={opt.label}
                     aria-label={opt.label}
@@ -658,17 +661,13 @@ export function TaskEditorDialog({ open, nodeId, onClose, onSave, onRequestDelet
               <span className="mr-auto" />
             )}
             <div className="ml-auto flex gap-2">
-              <button
-                type="button"
-                onClick={onClose}
-                className="h-9 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-              >
+              <button type="button" onClick={onClose} className="et2-btn h-9 px-3.5 text-sm">
                 Abbrechen
               </button>
               <button
                 type="button"
                 onClick={() => saveFields()}
-                className="h-9 rounded-lg bg-sky-600 px-4 text-sm font-medium text-white transition hover:bg-sky-700"
+                className="et2-btn-accent h-9 px-4 text-sm"
               >
                 Speichern
               </button>

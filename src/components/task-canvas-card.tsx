@@ -310,18 +310,20 @@ export function TaskCanvasCard({
     <div
       data-canvas-card-id={node.id}
       className={[
-        "group/card absolute flex flex-col rounded-xl transition-[box-shadow,opacity,filter] duration-150",
+        "et2-canvas-card group/card absolute flex flex-col transition-[box-shadow,opacity,filter] duration-150",
         editing ? "" : "select-none cursor-grab active:cursor-grabbing",
         colorClass,
         selected
           ? multiSelected
-            ? "ring-[3px] ring-teal-400 ring-offset-2 ring-offset-[var(--canvas)] shadow-xl outline outline-2 outline-teal-600/80"
-            : "ring-2 ring-teal-500 ring-offset-1 ring-offset-[var(--canvas)] shadow-xl"
+            ? "et2-canvas-card-selected ring-[3px] ring-[var(--accent)] ring-offset-2 ring-offset-[var(--canvas)]"
+            : "et2-canvas-card-selected"
           : hovered
             ? "shadow-lg shadow-black/15"
             : "list-card-surface",
-        connectSource ? "ring-2 ring-amber-400 shadow-xl" : "",
-        nestTarget ? "ring-2 ring-violet-500 ring-offset-2 ring-offset-[var(--canvas)] shadow-xl shadow-violet-500/30 scale-[1.02]" : "",
+        connectSource ? "et2-canvas-card-connect" : "",
+        nestTarget
+          ? "ring-2 ring-[var(--list-drop-border)] ring-offset-2 ring-offset-[var(--canvas)] shadow-xl scale-[1.02]"
+          : "",
         done ? "opacity-50 saturate-50" : "",
         overdue ? "ring-1 ring-red-400/80" : "",
         dimmed ? "opacity-25" : "",

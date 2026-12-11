@@ -21,7 +21,7 @@ export function ConfirmDialog({
   message,
   confirmLabel = "Löschen",
   cancelLabel = "Abbrechen",
-  confirmClassName = "rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700",
+  confirmClassName = "et2-btn-danger",
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -37,7 +37,7 @@ export function ConfirmDialog({
 
   const layer = (
     <div
-      className="fixed inset-0 z-[1300] flex items-end justify-center bg-slate-900/50 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="et2-dialog-overlay et2-dialog-overlay-high"
       role="presentation"
       onPointerDown={(e) => {
         if (e.target === e.currentTarget) onCancel();
@@ -47,7 +47,7 @@ export function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-md touch-manipulation rounded-t-xl border border-slate-200 bg-white p-5 shadow-xl sm:rounded-xl"
+        className="et2-dialog et2-dialog-md p-5"
         onPointerDown={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
@@ -56,16 +56,18 @@ export function ConfirmDialog({
           }
         }}
       >
-        <h2 id={titleId} className="text-base font-semibold text-slate-900">
+        <h2 id={titleId} className="et2-dialog-title text-base">
           {title}
         </h2>
-        <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-slate-600">{message}</p>
+        <p className="et2-dialog-subtitle mt-3 whitespace-pre-line text-sm leading-relaxed">
+          {message}
+        </p>
         <div className="mt-6 flex justify-end gap-2">
           <button
             ref={cancelRef}
             type="button"
             onClick={onCancel}
-            className="min-h-11 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 active:bg-slate-50"
+            className="et2-btn min-h-11 px-4 py-2 text-sm"
           >
             {cancelLabel}
           </button>

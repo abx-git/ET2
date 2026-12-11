@@ -66,12 +66,9 @@ import type { TaskNode } from "@/types/task-node";
 
 export type TaskTitleSaveMeta = { addSiblingAfter?: boolean };
 
-const rowMenuItemClass =
-  "flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11px] text-[var(--list-text)] hover:bg-[var(--list-hover)]";
-const rowMenuItemDangerClass =
-  "flex w-full items-center gap-2 px-3 py-1.5 text-left text-[11px] text-red-600 hover:bg-red-500/10";
-const rowMenuPanelClass =
-  "fixed z-[80] min-w-[11rem] rounded-md border border-[var(--list-border)] bg-[var(--list-card)] py-0.5 shadow-lg";
+const rowMenuItemClass = "et2-list-menu-item";
+const rowMenuItemDangerClass = "et2-list-menu-item et2-list-menu-item-danger";
+const rowMenuPanelClass = "et2-list-menu";
 
 function isInteractiveTarget(target: EventTarget | null): boolean {
   if (!target) return false;

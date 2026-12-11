@@ -109,7 +109,7 @@ export function NoteEditorDialog({
 
   return (
     <div
-      className="fixed inset-0 z-[1100] flex items-end justify-center bg-slate-900/40 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="et2-dialog-overlay"
       role="presentation"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget) onClose();
@@ -119,15 +119,15 @@ export function NoteEditorDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex h-[min(92dvh,44rem)] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl border border-slate-200/90 bg-white text-slate-900 shadow-2xl shadow-slate-900/15 sm:h-[min(88vh,44rem)] sm:rounded-2xl"
+        className="et2-dialog et2-dialog-lg flex h-[min(92dvh,44rem)] w-full max-w-2xl flex-col overflow-hidden sm:h-[min(88vh,44rem)]"
         style={{ colorScheme: "light" }}
         onMouseDown={(e) => e.stopPropagation()}
         onSubmit={onSubmit}
       >
-        <div className="flex shrink-0 items-start gap-3 border-b border-slate-100 bg-white px-4 pb-3 pt-3.5">
+        <div className="et2-dialog-header">
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 id={titleId} className="text-sm font-semibold text-slate-900">
+              <h2 id={titleId} className="et2-dialog-title">
                 Notiz
               </h2>
               <span className="truncate font-mono text-[10px] text-slate-400">
@@ -142,7 +142,7 @@ export function NoteEditorDialog({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            className="et2-icon-btn shrink-0"
             aria-label="Schließen"
           >
             <X className="h-4 w-4" aria-hidden />
@@ -154,10 +154,7 @@ export function NoteEditorDialog({
             id="note-title"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className={[
-              "w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:ring-2",
-              accent.editorRing,
-            ].join(" ")}
+            className={["et2-field text-sm", accent.editorRing].join(" ")}
             placeholder="Titel (optional)"
           />
           <div
@@ -178,7 +175,7 @@ export function NoteEditorDialog({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-2.5 pb-[max(0.65rem,env(safe-area-inset-bottom))]">
+        <div className="et2-dialog-footer">
           {onRequestDelete ? (
             <button
               type="button"
@@ -194,7 +191,7 @@ export function NoteEditorDialog({
             <button
               type="button"
               onClick={onClose}
-              className="h-9 rounded-lg border border-slate-200 bg-white px-3.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              className="et2-btn h-9 px-3.5 text-sm"
             >
               Abbrechen
             </button>
