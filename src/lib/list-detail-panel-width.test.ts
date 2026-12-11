@@ -20,9 +20,9 @@ describe("clampListDetailPanelWidth", () => {
 });
 
 describe("listDetailPanelWidthFromDrag", () => {
-  it("widens 1:1 when the pointer moves right", () => {
-    expect(listDetailPanelWidthFromDrag(320, 500, 520)).toBe(340);
-    expect(listDetailPanelWidthFromDrag(320, 500, 480)).toBe(300);
+  it("narrows when the pointer moves right on the inner edge", () => {
+    expect(listDetailPanelWidthFromDrag(320, 500, 520)).toBe(300);
+    expect(listDetailPanelWidthFromDrag(320, 500, 480)).toBe(340);
   });
 });
 

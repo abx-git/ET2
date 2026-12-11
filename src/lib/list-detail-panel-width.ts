@@ -11,14 +11,14 @@ export function clampListDetailPanelWidth(px: number): number {
 }
 
 /**
- * Width after dragging the inner edge: moving the pointer right (+Δx) widens the detail panel 1:1.
+ * Width after dragging the panel’s inner (left) edge: pointer right (+Δx) narrows, left widens.
  */
 export function listDetailPanelWidthFromDrag(
   startWidth: number,
   startClientX: number,
   clientX: number,
 ): number {
-  return clampListDetailPanelWidth(startWidth + (clientX - startClientX));
+  return clampListDetailPanelWidth(startWidth - (clientX - startClientX));
 }
 
 /**
