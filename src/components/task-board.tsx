@@ -2158,10 +2158,10 @@ export function TaskBoard() {
   };
 
   const appHeader = (
-    <header className="shrink-0 border-b border-[var(--border)] bg-[var(--panel-solid)]">
+    <header className="et2-shell-bar shrink-0">
       <div className="flex items-center gap-2 px-3 py-2 sm:gap-3 sm:px-4">
         <div className="flex shrink-0 items-center gap-1.5">
-          <h1 className="text-sm font-semibold tracking-tight text-[var(--text)]">ET2</h1>
+          <h1 className="text-[0.95rem] font-bold tracking-tight text-[var(--text)]">ET2</h1>
           <BetaBadge />
         </div>
 
@@ -2174,7 +2174,7 @@ export function TaskBoard() {
             type="button"
             disabled={!canUndo}
             onClick={() => undoBoard()}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-35"
+            className="et2-icon-btn"
             title="Rückgängig"
             aria-label="Rückgängig"
           >
@@ -2184,25 +2184,23 @@ export function TaskBoard() {
             type="button"
             disabled={!canRedo}
             onClick={() => redoBoard()}
-            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-35"
+            className="et2-icon-btn"
             title="Wiederholen"
             aria-label="Wiederholen"
           >
             <Redo2 className="h-3.5 w-3.5" aria-hidden />
           </button>
 
-          <span className="mx-0.5 hidden h-4 w-px bg-slate-200 sm:block" aria-hidden />
+          <span className="mx-0.5 hidden h-4 w-px bg-[var(--border)] sm:block" aria-hidden />
 
           {!lightModeEnabled ? (
-            <div className="flex items-center rounded-lg border border-[var(--border)] p-0.5">
+            <div className="et2-segmented" role="group" aria-label="Ansicht">
               <button
                 type="button"
                 onClick={() => setBoardViewMode("list")}
                 className={[
-                  "flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium transition",
-                  boardViewMode === "list"
-                    ? "dock-control-active"
-                    : "text-[var(--muted)] hover:bg-[var(--control-hover)]",
+                  "et2-segment",
+                  boardViewMode === "list" ? "et2-segment-active" : "",
                 ].join(" ")}
                 title="Listenansicht"
                 aria-pressed={boardViewMode === "list"}
@@ -2214,10 +2212,8 @@ export function TaskBoard() {
                 type="button"
                 onClick={() => setBoardViewMode("canvas")}
                 className={[
-                  "flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium transition",
-                  boardViewMode === "canvas"
-                    ? "dock-control-active"
-                    : "text-[var(--muted)] hover:bg-[var(--control-hover)]",
+                  "et2-segment",
+                  boardViewMode === "canvas" ? "et2-segment-active" : "",
                 ].join(" ")}
                 title="Canvas-Ansicht"
                 aria-pressed={boardViewMode === "canvas"}
@@ -2229,10 +2225,8 @@ export function TaskBoard() {
                 type="button"
                 onClick={() => setBoardViewMode("presentation")}
                 className={[
-                  "flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium transition",
-                  boardViewMode === "presentation"
-                    ? "dock-control-active"
-                    : "text-[var(--muted)] hover:bg-[var(--control-hover)]",
+                  "et2-segment",
+                  boardViewMode === "presentation" ? "et2-segment-active" : "",
                 ].join(" ")}
                 title="Präsentationsansicht"
                 aria-pressed={boardViewMode === "presentation"}
@@ -2247,10 +2241,8 @@ export function TaskBoard() {
             type="button"
             onClick={() => handleLightModeChange(!lightModeEnabled)}
             className={[
-              "flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium transition",
-              lightModeEnabled
-                ? "bg-sky-50 text-sky-900"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+              "et2-segment h-8",
+              lightModeEnabled ? "et2-segment-active et2-icon-btn-active" : "",
             ].join(" ")}
             title="Light-Modus: nur Baumstruktur (Strg/Cmd+Shift+L)"
             aria-label="Light-Modus"
@@ -2278,9 +2270,7 @@ export function TaskBoard() {
                 }}
                 className={[
                   "flex h-8 items-center gap-1.5 rounded-lg px-2 text-xs font-medium transition",
-                  templatesOpen
-                    ? "bg-sky-50 text-sky-900"
-                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+                  templatesOpen ? "et2-segment-active et2-icon-btn-active" : "",
                 ].join(" ")}
                 title="Vorlagen"
                 aria-label={`Vorlagen${templateCount ? `, ${templateCount}` : ""}${templatesOpen ? ", geöffnet" : ""}`}
@@ -2289,7 +2279,7 @@ export function TaskBoard() {
                 <FileStack className="h-3.5 w-3.5 shrink-0" aria-hidden />
                 <span className="hidden sm:inline">Vorlagen</span>
                 {templateCount > 0 ? (
-                  <span className="min-w-[1.15rem] rounded-full bg-sky-600 px-1 py-0.5 text-center text-[10px] font-semibold leading-none text-white">
+                  <span className="min-w-[1.15rem] rounded-full bg-[var(--accent)] px-1 py-0.5 text-center text-[10px] font-semibold leading-none text-white">
                     {templateCount}
                   </span>
                 ) : null}
@@ -2297,7 +2287,7 @@ export function TaskBoard() {
             </>
           ) : null}
 
-          <span className="mx-0.5 hidden h-4 w-px bg-slate-200 sm:block" aria-hidden />
+          <span className="mx-0.5 hidden h-4 w-px bg-[var(--border)] sm:block" aria-hidden />
 
           <button
             type="button"
@@ -2358,7 +2348,7 @@ export function TaskBoard() {
   );
 
   return (
-    <div className="relative flex h-screen min-h-0 flex-col overflow-hidden bg-[var(--bg)] text-[var(--text)]">
+    <div className="et2-app relative flex h-screen min-h-0 flex-col overflow-hidden text-[var(--text)]">
       <WorkingFileSync
         onWorkingFileNameChange={setWorkingFileName}
         onDirtyChange={onWorkingFileDirtyChange}
@@ -2510,7 +2500,7 @@ export function TaskBoard() {
         </DndContext>
       </div>
 
-      <footer className="flex shrink-0 items-center justify-between gap-3 border-t border-[var(--border)] bg-[var(--panel-solid)] px-4 py-1.5 text-[0.72rem] text-[var(--muted)]">
+      <footer className="et2-status-bar flex shrink-0 items-center justify-between gap-3 px-4 py-1.5">
         <div className="flex min-w-0 items-center gap-1.5">
           <button
             type="button"

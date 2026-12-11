@@ -77,7 +77,7 @@ export function TaskSearch({ onSelectNode }: TaskSearchProps) {
       </label>
       <div className="relative">
         <Search
-          className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
+          className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--muted)]"
           aria-hidden
         />
         <input
@@ -101,17 +101,17 @@ export function TaskSearch({ onSelectNode }: TaskSearchProps) {
           aria-activedescendant={
             showDropdown && activeIndex >= 0 ? `${listboxId}-option-${activeIndex}` : undefined
           }
-          className="h-8 w-full rounded-lg border border-slate-200/80 bg-slate-50/60 py-1 pr-3 pl-8 text-sm text-slate-900 outline-none ring-sky-500/30 placeholder:text-slate-400 focus:border-sky-300 focus:bg-white focus:ring-2"
+          className="et2-search-input h-8 py-1 pr-3 text-sm"
         />
       </div>
       {showDropdown ? (
         <ul
           id={`${listboxId}-listbox`}
           role="listbox"
-          className="absolute top-[calc(100%+4px)] z-50 max-h-72 w-full overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-lg ring-1 ring-slate-900/5"
+          className="absolute top-[calc(100%+4px)] z-50 max-h-72 w-full overflow-y-auto rounded-[var(--radius-sm)] border border-[var(--border)] bg-[var(--control)] py-1 shadow-lg"
         >
           {hits.length === 0 ? (
-            <li className="px-3 py-2 text-sm text-slate-500" role="option" aria-selected={false}>
+            <li className="px-3 py-2 text-sm text-[var(--muted)]" role="option" aria-selected={false}>
               Keine Treffer
             </li>
           ) : (
@@ -126,12 +126,14 @@ export function TaskSearch({ onSelectNode }: TaskSearchProps) {
                   onClick={() => pick(hit.nodeId)}
                   className={[
                     "flex w-full flex-col gap-0.5 px-3 py-2 text-left text-sm transition",
-                    index === activeIndex ? "bg-sky-50 text-sky-950" : "text-slate-900 hover:bg-slate-50",
+                    index === activeIndex
+                      ? "bg-[var(--accent-soft)] text-[var(--text)]"
+                      : "text-[var(--text)] hover:bg-[var(--control-hover)]",
                   ].join(" ")}
                 >
                   <span className="font-medium leading-snug">{hit.title}</span>
                   {hit.breadcrumb ? (
-                    <span className="truncate text-[11px] text-slate-500">{hit.breadcrumb}</span>
+                    <span className="truncate text-[11px] text-[var(--muted)]">{hit.breadcrumb}</span>
                   ) : null}
                 </button>
               </li>

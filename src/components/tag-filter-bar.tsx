@@ -30,8 +30,7 @@ type TagFilterBarProps = {
   onOpenResults: () => void;
 };
 
-const chipBase =
-  "inline-flex max-w-full items-center truncate rounded border px-1.5 py-px text-[10px] font-medium leading-tight";
+const chipBase = "et2-chip";
 
 export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
   const roots = useTaskTreeStore((s) => s.roots);
@@ -100,15 +99,11 @@ export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
   ]);
 
   return (
-    <div
-      className="flex flex-wrap items-center gap-2 border-t border-slate-100/90 px-3 py-1.5 sm:px-4"
-      role="group"
-      aria-label="Filter und Termine"
-    >
+    <div className="et2-filter-rail sm:px-4" role="group" aria-label="Filter und Termine">
       <button
         type="button"
         onClick={onOpenResults}
-        className="flex h-7 shrink-0 items-center gap-1.5 rounded-lg border border-violet-300/90 bg-violet-50 px-2.5 text-[11px] font-medium text-violet-900 shadow-sm hover:bg-violet-100"
+        className="et2-chip et2-btn-accent shrink-0 gap-1.5 px-2.5 py-1"
         title={
           hasAnyActiveFilter
             ? "Trefferliste zum aktuellen Filter öffnen"
@@ -123,19 +118,13 @@ export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
         {hasAnyActiveFilter ? `Treffer (${filterHitCount})` : "Termine"}
       </button>
 
-      <div
-        className="flex items-center gap-0.5 rounded-lg border border-slate-200/90 bg-slate-50/80 p-0.5"
-        role="group"
-        aria-label="Filter-Verknüpfung"
-      >
+      <div className="et2-segmented" role="group" aria-label="Filter-Verknüpfung">
         <button
           type="button"
           onClick={() => setFilterCombineMode("and")}
           className={[
-            "flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-sm font-semibold leading-none transition",
-            filterCombineMode === "and"
-              ? "bg-white text-slate-900 shadow-sm"
-              : "text-slate-600 hover:text-slate-900",
+            "et2-segment min-w-7 justify-center px-1.5 text-sm",
+            filterCombineMode === "and" ? "et2-segment-active" : "",
           ].join(" ")}
           aria-pressed={filterCombineMode === "and"}
           aria-label="UND: alle Filterkriterien müssen erfüllt sein"
@@ -147,10 +136,8 @@ export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
           type="button"
           onClick={() => setFilterCombineMode("or")}
           className={[
-            "flex h-7 min-w-7 items-center justify-center rounded-md px-1.5 text-sm font-semibold leading-none transition",
-            filterCombineMode === "or"
-              ? "bg-white text-slate-900 shadow-sm"
-              : "text-slate-600 hover:text-slate-900",
+            "et2-segment min-w-7 justify-center px-1.5 text-sm",
+            filterCombineMode === "or" ? "et2-segment-active" : "",
           ].join(" ")}
           aria-pressed={filterCombineMode === "or"}
           aria-label="ODER: mindestens ein Filterkriterium muss erfüllt sein"
@@ -162,7 +149,7 @@ export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
 
       {hasScheduleFilters ? (
         <>
-          <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
+          <span className="et2-eyebrow inline-flex items-center gap-1">
             <AlarmClock className="h-3 w-3" aria-hidden />
             Zeit
           </span>
@@ -186,7 +173,7 @@ export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
 
       {hasColorFilters ? (
         <>
-          <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
+          <span className="et2-eyebrow inline-flex items-center gap-1">
             <Palette className="h-3 w-3" aria-hidden />
             Farben
           </span>
@@ -210,7 +197,7 @@ export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
 
       {hasTagFilters ? (
         <>
-          <span className="flex items-center gap-1 text-[11px] font-medium text-slate-500">
+          <span className="et2-eyebrow inline-flex items-center gap-1">
             <Tag className="h-3 w-3" aria-hidden />
             Tags
           </span>
@@ -232,7 +219,7 @@ export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
         <button
           type="button"
           onClick={() => clearBoardFilters()}
-          className="ml-1 text-[11px] text-slate-500 underline-offset-2 hover:text-slate-800 hover:underline"
+          className="ml-1 text-[11px] text-[var(--muted)] underline-offset-2 hover:text-[var(--text)] hover:underline"
         >
           Alle Filter löschen
         </button>
@@ -262,10 +249,10 @@ function TagFilterChip({
 }) {
   const stateClass =
     state === "include"
-      ? "border-sky-500 bg-sky-100 text-sky-950 shadow-sm ring-2 ring-sky-400/70"
+      ? "et2-chip-active ring-2 ring-[var(--accent-soft)]"
       : state === "exclude"
-        ? "border-rose-500 bg-rose-100 text-rose-950 shadow-sm ring-2 ring-rose-400/60"
-        : "border-slate-200 bg-white text-slate-400 hover:border-slate-300 hover:text-slate-600";
+        ? "border-rose-400/80 bg-rose-50 text-rose-900 ring-2 ring-rose-200/80"
+        : "et2-chip-ghost text-[var(--muted)]";
 
   return (
     <button
@@ -311,9 +298,7 @@ function ScheduleFilterChip({
       className={[
         chipBase,
         "gap-0.5 transition",
-        active
-          ? "border-sky-400/90 bg-sky-50 text-sky-900"
-          : "border-slate-300 bg-slate-50 text-slate-700 hover:border-sky-400",
+        active ? "et2-chip-active" : "et2-chip-ghost",
       ].join(" ")}
       title={active ? "Filter entfernen" : `Nach „${label}“ filtern`}
       aria-label={active ? `Filter „${label}“ entfernen` : `Nach „${label}“ filtern`}
@@ -339,21 +324,17 @@ function ColorFilterChip({
       type="button"
       onClick={onClick}
       className={[
-        chipBase,
-        "gap-1 transition",
-        active
-          ? "border-sky-400/90 bg-white text-slate-800"
-          : "border-slate-300 bg-white text-slate-700 hover:border-sky-400",
+        "et2-color-dot",
+        cardColorSwatchClass(color),
+        active ? "et2-color-dot-active" : "",
       ].join(" ")}
       title={active ? "Filter entfernen" : `Nach Farbe „${label}“ filtern`}
       aria-label={active ? `Farbfilter „${label}“ entfernen` : `Nach Farbe „${label}“ filtern`}
+      aria-pressed={active}
     >
-      <span
-        className={["h-2.5 w-2.5 shrink-0 rounded-sm", cardColorSwatchClass(color)].join(" ")}
-        aria-hidden
-      />
-      {label}
-      {active ? <X className="h-3 w-3 opacity-70" aria-hidden /> : null}
+      {active ? (
+        <X className="h-2.5 w-2.5 text-white drop-shadow-[0_0_1px_rgba(0,0,0,0.85)]" aria-hidden />
+      ) : null}
     </button>
   );
 }
