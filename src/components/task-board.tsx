@@ -270,6 +270,9 @@ export function TaskBoard() {
   /** Split View nur Desktop; Einstellung bleibt im Store erhalten. */
   const showSplitView = splitViewEnabled && !isMobileLayout;
   const commanderSplit = showSplitView && boardViewMode === "list" && !lightModeEnabled;
+  /** Rechtes Notiz-/Detail-Panel in Listen- und Canvas-Ansicht (nicht Light/Presentation). */
+  const sideDetailPanelEnabled =
+    !lightModeEnabled && (boardViewMode === "list" || boardViewMode === "canvas");
   const setContextNodeId = useTaskTreeStore((s) => s.setContextNodeId);
   const drillIntoNode = useTaskTreeStore((s) => s.drillIntoNode);
   const drillUp = useTaskTreeStore((s) => s.drillUp);
@@ -971,7 +974,7 @@ export function TaskBoard() {
   );
 
   const handleOpenDetails = (nodeId: string) => {
-    if (boardViewMode === "list" && !lightModeEnabled) {
+    if (sideDetailPanelEnabled) {
       openDetailPanel(nodeId);
       return;
     }
@@ -984,7 +987,7 @@ export function TaskBoard() {
       setSearchFocusNodeId(null);
       setKeyboardFocusNodeId(id);
       setScrollToNodeId(id);
-      if (!lightModeEnabled && boardViewMode === "list") {
+      if (sideDetailPanelEnabled) {
         setDetailPanelNodeId(id);
         return;
       }
@@ -1745,7 +1748,7 @@ export function TaskBoard() {
       if (e.key === "F2") {
         e.preventDefault();
         setTitleEditNodeId(null);
-        if (!lightModeEnabled && boardViewMode === "list") {
+        if (sideDetailPanelEnabled) {
           setDetailPanelNodeId(currentId);
           return;
         }
@@ -1756,8 +1759,7 @@ export function TaskBoard() {
 
       if (
         e.key === "Escape" &&
-        !lightModeEnabled &&
-        boardViewMode === "list" &&
+        sideDetailPanelEnabled &&
         detailPanelNodeId
       ) {
         e.preventDefault();
@@ -1802,6 +1804,7 @@ export function TaskBoard() {
     cardInteractionMode,
     lightModeEnabled,
     boardViewMode,
+    sideDetailPanelEnabled,
     detailPanelNodeId,
     moveCardWithKeyboard,
     contextNodeId,
@@ -1871,7 +1874,7 @@ export function TaskBoard() {
   }, [roots, searchFocusNodeId, titleEditNodeId, editorNodeId]);
 
   useEffect(() => {
-    if (boardViewMode !== "list" || lightModeEnabled) {
+    if (lightModeEnabled || boardViewMode === "presentation") {
       setDetailPanelNodeId(null);
     }
   }, [boardViewMode, lightModeEnabled]);
@@ -1884,7 +1887,7 @@ export function TaskBoard() {
   }, [roots, detailPanelNodeId]);
 
   useEffect(() => {
-    if (!detailPanelNodeId || lightModeEnabled || boardViewMode !== "list") return;
+    if (!detailPanelNodeId || !sideDetailPanelEnabled) return;
     if (!keyboardFocusNodeId) return;
     const focused = findNodeById(roots, keyboardFocusNodeId);
     if (!focused || (!isNoteNode(focused) && !isCardNode(focused))) return;
@@ -1896,7 +1899,7 @@ export function TaskBoard() {
     detailPanelNodeId,
     roots,
     lightModeEnabled,
-    boardViewMode,
+    sideDetailPanelEnabled,
   ]);
 
   const boardJsonExportText = useMemo(() => {
@@ -2458,7 +2461,7 @@ export function TaskBoard() {
                       renderPane(activePane)
                     )}
                   </div>
-                  {detailPanelNodeId && boardViewMode === "list" ? (
+                  {detailPanelNodeId && sideDetailPanelEnabled ? (
                     <TaskListDetailPanel
                       nodeId={detailPanelNodeId}
                       onClose={closeDetailPanel}

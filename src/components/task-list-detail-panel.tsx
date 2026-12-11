@@ -226,7 +226,7 @@ export function TaskListDetailPanel({
                 {isNote ? "Notiz" : "Beschreibung / Notizen"}
               </label>
               <div
-                className="et2-detail-surface mt-1 min-h-0 flex-1"
+                className="et2-detail-surface mt-1"
                 style={{ colorScheme: "light" }}
                 onBlur={(e) => {
                   if (!e.currentTarget.contains(e.relatedTarget as Node | null)) commitMarkdown();
@@ -236,8 +236,8 @@ export function TaskListDetailPanel({
                   key={`${nodeId}-${editorKey}`}
                   ref={editorRef}
                   markdown={markdownSeed}
-                  className="et2-detail-mdx-editor min-h-[12rem] h-full max-h-none"
-                  contentEditableClassName="min-h-[11rem] px-3 py-2 text-sm leading-relaxed prose prose-sm max-w-none dark:prose-invert"
+                  className="note-mdx-editor et2-detail-mdx-editor min-h-0 flex-1"
+                  contentEditableClassName="note-mdx-content min-h-[8rem] px-3 py-2 text-sm leading-relaxed outline-none"
                 />
               </div>
             </div>
