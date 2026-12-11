@@ -16,9 +16,8 @@ import { isCardNode, isNoteNode, normalizeNoteMarkdown } from "@/lib/tree-node-k
 import { findNodeById } from "@/lib/tree-utils";
 import { useTaskTreeStore } from "@/store/task-tree-store";
 
-const fieldClass =
-  "mt-1 w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm text-slate-900 outline-none ring-sky-500/25 placeholder:text-slate-400 focus:border-sky-300 focus:ring-2 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100";
-const labelClass = "block text-[11px] font-medium text-slate-500 dark:text-slate-400";
+const fieldClass = "et2-field text-sm";
+const labelClass = "et2-field-label";
 
 export interface TaskListDetailPanelProps {
   nodeId: string;
@@ -149,7 +148,7 @@ export function TaskListDetailPanel({
 
   return (
     <aside
-      className="group/detail-panel relative flex shrink-0 flex-col border-l border-[var(--border)] bg-[var(--panel-solid)] text-[var(--text)]"
+      className="et2-panel group/detail-panel relative flex shrink-0 flex-col border-l"
       style={{ width: panelWidth }}
       aria-label="Aufgabendetails"
       data-task-list-detail-panel
@@ -159,17 +158,12 @@ export function TaskListDetailPanel({
         aria-orientation="vertical"
         aria-label="Panelbreite anpassen"
         title="Breite ziehen"
-        className={[
-          "absolute right-0 top-0 z-10 h-full w-2 translate-x-1/2 touch-none cursor-ew-resize",
-          "after:absolute after:inset-y-0 after:left-1/2 after:w-px after:-translate-x-1/2 after:bg-[var(--border)] after:opacity-0 after:transition-opacity",
-          "hover:after:opacity-100",
-          resizing ? "after:opacity-100 after:bg-sky-500/80" : "group-hover/detail-panel:after:opacity-60",
-        ].join(" ")}
+        className={["et2-resize-handle", resizing ? "et2-resize-handle-active" : ""].join(" ")}
         onPointerDown={onResizePointerDown}
       />
-      <div className="flex shrink-0 items-start gap-2 border-b border-[var(--border)] px-3 py-2.5">
+      <div className="et2-panel-header flex shrink-0 items-start gap-2">
         <div className="min-w-0 flex-1">
-          <h2 className="text-sm font-semibold text-[var(--text)]">
+          <h2 className="text-[0.9rem] font-bold text-[var(--text)]">
             {isNote ? "Notiz" : isCard ? "Aufgabe" : "Details"}
           </h2>
           {node ? (
@@ -190,7 +184,7 @@ export function TaskListDetailPanel({
         </div>
         <button
           type="button"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--control)] hover:text-[var(--text)]"
+          className="et2-icon-btn shrink-0"
           title="Panel schließen"
           aria-label="Panel schließen"
           onClick={onClose}
@@ -232,7 +226,7 @@ export function TaskListDetailPanel({
                 {isNote ? "Notiz" : "Beschreibung / Notizen"}
               </label>
               <div
-                className="mt-1 min-h-0 flex-1 overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-600 dark:bg-slate-900"
+                className="et2-detail-surface mt-1 min-h-0 flex-1"
                 style={{ colorScheme: "light" }}
                 onBlur={(e) => {
                   if (!e.currentTarget.contains(e.relatedTarget as Node | null)) commitMarkdown();
@@ -251,7 +245,7 @@ export function TaskListDetailPanel({
             <div className="mt-3 flex shrink-0 flex-col gap-1.5 border-t border-[var(--border)] pt-3">
               <button
                 type="button"
-                className="inline-flex w-full items-center justify-center gap-1.5 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-medium text-[var(--text)] hover:bg-[var(--control)]"
+                className="et2-btn w-full justify-center"
                 onClick={() => {
                   commitTitle();
                   commitMarkdown();

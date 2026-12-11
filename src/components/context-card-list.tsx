@@ -312,20 +312,14 @@ export function ContextCardList({
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex min-w-0 flex-wrap items-center gap-2">
-          <h2 className="text-sm font-semibold text-[var(--list-text)]">{contextLabel}</h2>
-          <div
-            className="flex items-center gap-0.5 rounded-lg border border-[var(--list-border)] bg-[var(--list-card-nested)] p-0.5"
-            role="group"
-            aria-label="Karten-Interaktion"
-          >
+          <h2 className="text-[0.9rem] font-bold text-[var(--list-text)]">{contextLabel}</h2>
+          <div className="et2-segmented" role="group" aria-label="Karten-Interaktion">
             <button
               type="button"
               onClick={() => onInteractionModeChange("expand")}
               className={[
-                "rounded-md px-2 py-1 text-[11px] font-medium transition",
-                interactionMode === "expand"
-                  ? "bg-[var(--list-card)] text-[var(--list-text)] shadow-sm"
-                  : "text-[var(--list-muted)] hover:text-[var(--list-text)]",
+                "et2-segment text-[11px]",
+                interactionMode === "expand" ? "et2-segment-active" : "",
               ].join(" ")}
               aria-pressed={interactionMode === "expand"}
               title="Doppelklick und Icon klappen Äste auf — mehrere gleichzeitig sichtbar"
@@ -336,10 +330,8 @@ export function ContextCardList({
               type="button"
               onClick={() => onInteractionModeChange("navigate")}
               className={[
-                "rounded-md px-2 py-1 text-[11px] font-medium transition",
-                interactionMode === "navigate"
-                  ? "bg-[var(--list-card)] text-[var(--list-text)] shadow-sm"
-                  : "text-[var(--list-muted)] hover:text-[var(--list-text)]",
+                "et2-segment text-[11px]",
+                interactionMode === "navigate" ? "et2-segment-active" : "",
               ].join(" ")}
               aria-pressed={interactionMode === "navigate"}
               title="Doppelklick und Icon springen in den Ast (eine Ebene)"
@@ -352,7 +344,7 @@ export function ContextCardList({
           <button
             type="button"
             onClick={onAddSibling}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--list-card)] px-2.5 py-1.5 text-xs font-medium text-[var(--list-text)] shadow-sm hover:bg-[var(--list-hover)]"
+            className="et2-btn"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden />
             Karte

@@ -482,12 +482,10 @@ export function OutlineRail({
   }
 
   return (
-    <aside className="flex w-64 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--panel-solid)] text-[var(--text)] md:w-72">
-      <div className="flex items-center justify-between gap-2 border-b border-[var(--border)] px-2 py-2">
+    <aside className="et2-panel flex w-64 shrink-0 flex-col border-r md:w-72">
+      <div className="et2-panel-header flex items-center justify-between gap-2">
         <div className="min-w-0 px-1">
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-[var(--muted)]">
-            Struktur
-          </p>
+          <p className="et2-eyebrow">Struktur</p>
           <p className="truncate text-[10px] text-[var(--muted)] opacity-80">
             Ziehen zum Umsortieren / Nesten
           </p>
@@ -495,7 +493,7 @@ export function OutlineRail({
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded text-[var(--muted)] hover:bg-[var(--control)] hover:text-[var(--text)]"
+          className="et2-icon-btn h-7 w-7 shrink-0"
           title="Struktur einklappen"
           aria-label="Struktur einklappen"
         >

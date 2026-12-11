@@ -8,8 +8,8 @@ export interface BoardAppearance {
 
 /** ET2 default stays light; E2 presets remain available. */
 export const DEFAULT_APPEARANCE: BoardAppearance = {
-  canvas: "#e8ecf1",
-  sidebar: "#f4f6f8",
+  canvas: "#e9ecf4",
+  sidebar: "#fbfbfc",
 };
 
 export const APPEARANCE_PRESETS: { id: string; label: string; appearance: BoardAppearance }[] = [
@@ -92,7 +92,7 @@ export function appearanceToCssVars(appearance: BoardAppearance): Record<string,
   const listHover = mix(canvas, lightList ? 0 : 255, lightList ? 0.07 : 0.14);
   const listHeader = mix(canvas, lightList ? 255 : 0, lightList ? 0.28 : 0.1);
   const listBorder = lightList ? "rgba(30, 40, 55, 0.14)" : "rgba(190, 210, 230, 0.2)";
-  const listFocus = lightList ? "#38bdf8" : "#7dd3fc";
+  const listFocus = lightList ? "#6366f1" : "#a5b4fc";
   const listCurrentBg = mix(listFocus, lightList ? 255 : 16, lightList ? 0.82 : 0.78);
   const listCurrentText = lightList ? "#0c4a6e" : "#e0f2fe";
   const listAddBg = mix(listFocus, lightList ? 255 : 16, lightList ? 0.86 : 0.82);
@@ -113,8 +113,8 @@ export function appearanceToCssVars(appearance: BoardAppearance): Record<string,
     "--text": text,
     "--muted": muted,
     "--border": border,
-    "--accent": "#0f766e",
-    "--accent-2": "#ca8a04",
+    "--accent": lightUi ? "#4f46e5" : "#a5b4fc",
+    "--accent-2": lightUi ? "#0891b2" : "#67e8f9",
     "color-scheme": lightUi ? "light" : "dark",
     "--list-bg": canvas,
     "--list-header": listHeader,
