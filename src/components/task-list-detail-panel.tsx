@@ -6,8 +6,9 @@ import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } f
 
 import { NoteMarkdownEditor } from "@/components/note-markdown-editor";
 import {
-  clampListDetailPanelWidth,
+  constrainDetailPanelWidth,
   LIST_DETAIL_PANEL_DEFAULT_WIDTH,
+  listDetailPanelWidthFromDrag,
   readListDetailPanelWidth,
   writeListDetailPanelWidth,
 } from "@/lib/list-detail-panel-width";
@@ -49,10 +50,31 @@ export function TaskListDetailPanel({
   const [panelWidth, setPanelWidth] = useState(LIST_DETAIL_PANEL_DEFAULT_WIDTH);
   const [resizing, setResizing] = useState(false);
   const editorRef = useRef<MDXEditorMethods>(null);
+  const asideRef = useRef<HTMLElement>(null);
   const resizeRef = useRef<{ startX: number; startWidth: number } | null>(null);
 
+  const applyPanelWidth = (next: number) => {
+    const row = asideRef.current?.parentElement;
+    if (!row) {
+      setPanelWidth(next);
+      return next;
+    }
+    const outline = row.querySelector<HTMLElement>("[data-et2-outline-rail]");
+    const clamped = constrainDetailPanelWidth(
+      next,
+      row.clientWidth,
+      outline?.offsetWidth ?? 0,
+    );
+    setPanelWidth(clamped);
+    return clamped;
+  };
+
   useEffect(() => {
-    setPanelWidth(readListDetailPanelWidth());
+    const stored = readListDetailPanelWidth();
+    const frame = requestAnimationFrame(() => {
+      applyPanelWidth(stored);
+    });
+    return () => cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
@@ -78,8 +100,12 @@ export function TaskListDetailPanel({
     const onMove = (ev: PointerEvent) => {
       const start = resizeRef.current;
       if (!start) return;
-      const next = clampListDetailPanelWidth(start.startWidth + (ev.clientX - start.startX));
-      setPanelWidth(next);
+      const next = listDetailPanelWidthFromDrag(
+        start.startWidth,
+        start.startX,
+        ev.clientX,
+      );
+      applyPanelWidth(next);
     };
 
     const onUp = (ev: PointerEvent) => {
@@ -87,9 +113,13 @@ export function TaskListDetailPanel({
       resizeRef.current = null;
       setResizing(false);
       if (start) {
-        const next = clampListDetailPanelWidth(start.startWidth + (ev.clientX - start.startX));
-        writeListDetailPanelWidth(next);
-        setPanelWidth(next);
+        const next = listDetailPanelWidthFromDrag(
+          start.startWidth,
+          start.startX,
+          ev.clientX,
+        );
+        const clamped = applyPanelWidth(next);
+        writeListDetailPanelWidth(clamped);
       }
       e.currentTarget.releasePointerCapture(ev.pointerId);
       e.currentTarget.removeEventListener("pointermove", onMove);
@@ -148,7 +178,8 @@ export function TaskListDetailPanel({
 
   return (
     <aside
-      className="et2-panel group/detail-panel relative flex max-w-[min(640px,46vw)] shrink-0 flex-col border-l"
+      ref={asideRef}
+      className="et2-panel group/detail-panel relative flex max-w-[min(640px,46vw)] shrink-0 flex-none flex-col border-l"
       style={{ width: panelWidth }}
       aria-label="Aufgabendetails"
       data-task-list-detail-panel

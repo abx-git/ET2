@@ -482,7 +482,10 @@ export function OutlineRail({
   }
 
   return (
-    <aside className="et2-panel flex w-64 shrink-0 flex-col border-r md:w-72">
+    <aside
+      className="et2-panel flex w-64 shrink-0 flex-col border-r md:w-72"
+      data-et2-outline-rail
+    >
       <div className="et2-panel-header flex items-center justify-between gap-2">
         <div className="min-w-0 px-1">
           <p className="et2-eyebrow">Struktur</p>

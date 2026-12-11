@@ -2372,7 +2372,10 @@ export function TaskBoard() {
         >
           <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
             {appHeader}
-            <div className="flex min-h-0 flex-1 flex-row overflow-x-auto overflow-y-hidden">
+            <div
+              className="flex min-h-0 flex-1 flex-row overflow-hidden"
+              data-et2-workspace-row
+            >
               {lightModeEnabled ? (
                 <OutlineRail
                   variant="light"
@@ -2402,7 +2405,10 @@ export function TaskBoard() {
                     onSelectNode={handleOutlineSelect}
                     onToggleCollapsed={toggleNodeCollapsed}
                   />
-                  <div className="flex min-h-0 min-w-48 flex-1 flex-col overflow-hidden sm:min-w-56">
+                  <div
+                    className="flex min-h-0 min-w-56 shrink-0 flex-1 basis-0 flex-col overflow-hidden"
+                    data-et2-list-workspace
+                  >
                     {boardViewMode === "canvas" ? (
                       <>
                         <div className="shrink-0 border-b border-[var(--border)] bg-[var(--panel-solid)] px-3 py-2">
