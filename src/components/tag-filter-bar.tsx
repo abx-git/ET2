@@ -1,7 +1,15 @@
 "use client";
 
-import { AlarmClock, CalendarDays, ListFilter, Palette, Tag, X } from "lucide-react";
-import { useMemo } from "react";
+import {
+  AlarmClock,
+  Bell,
+  CalendarDays,
+  ListFilter,
+  Palette,
+  Tag,
+  X,
+} from "lucide-react";
+import { useMemo, type ReactNode } from "react";
 
 import {
   cardColorLabel,
@@ -31,6 +39,25 @@ type TagFilterBarProps = {
 };
 
 const chipBase = "et2-chip";
+
+function FilterCluster({
+  icon,
+  label,
+  children,
+}: {
+  icon: ReactNode;
+  label: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="et2-filter-cluster" role="group" aria-label={label}>
+      <span className="et2-filter-cluster-icon" aria-hidden>
+        {icon}
+      </span>
+      {children}
+    </div>
+  );
+}
 
 export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
   const roots = useTaskTreeStore((s) => s.roots);
@@ -99,60 +126,60 @@ export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
   ]);
 
   return (
-    <div className="et2-filter-rail sm:px-4" role="group" aria-label="Filter und Termine">
-      <button
-        type="button"
-        onClick={onOpenResults}
-        className="et2-chip et2-btn-accent shrink-0 gap-1.5 px-2.5 py-1"
-        title={
-          hasAnyActiveFilter
-            ? "Trefferliste zum aktuellen Filter öffnen"
-            : "Alle Fälligkeiten und Erinnerungen anzeigen"
-        }
-      >
-        {hasAnyActiveFilter ? (
-          <ListFilter className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        ) : (
-          <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden />
-        )}
-        {hasAnyActiveFilter ? `Treffer (${filterHitCount})` : "Termine"}
-      </button>
+    <div className="et2-filter-rail sm:px-4" role="toolbar" aria-label="Filter">
+      <div className="et2-filter-rail-primary">
+        <button
+          type="button"
+          onClick={onOpenResults}
+          className="et2-chip et2-btn-accent shrink-0 gap-1.5 px-2.5 py-1"
+          title={
+            hasAnyActiveFilter
+              ? "Trefferliste zum aktuellen Filter öffnen"
+              : "Alle Fälligkeiten und Erinnerungen anzeigen"
+          }
+        >
+          {hasAnyActiveFilter ? (
+            <ListFilter className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          ) : (
+            <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden />
+          )}
+          {hasAnyActiveFilter ? `Treffer (${filterHitCount})` : "Termine"}
+        </button>
 
-      <div className="et2-segmented" role="group" aria-label="Filter-Verknüpfung">
-        <button
-          type="button"
-          onClick={() => setFilterCombineMode("and")}
-          className={[
-            "et2-segment min-w-7 justify-center px-1.5 text-sm",
-            filterCombineMode === "and" ? "et2-segment-active" : "",
-          ].join(" ")}
-          aria-pressed={filterCombineMode === "and"}
-          aria-label="UND: alle Filterkriterien müssen erfüllt sein"
-          title="UND — alle Filterkriterien müssen erfüllt sein"
+        <div
+          className="et2-segmented et2-filter-combine"
+          role="group"
+          aria-label="Kriterien verknüpfen: Und erfordert alle aktiven Filter, Oder reicht eines"
         >
-          <span aria-hidden>∧</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setFilterCombineMode("or")}
-          className={[
-            "et2-segment min-w-7 justify-center px-1.5 text-sm",
-            filterCombineMode === "or" ? "et2-segment-active" : "",
-          ].join(" ")}
-          aria-pressed={filterCombineMode === "or"}
-          aria-label="ODER: mindestens ein Filterkriterium muss erfüllt sein"
-          title="ODER — mindestens ein Filterkriterium muss erfüllt sein"
-        >
-          <span aria-hidden>∨</span>
-        </button>
+          <button
+            type="button"
+            onClick={() => setFilterCombineMode("and")}
+            className={[
+              "et2-segment",
+              filterCombineMode === "and" ? "et2-segment-active" : "",
+            ].join(" ")}
+            aria-pressed={filterCombineMode === "and"}
+            title="Und — jede aktive Bedingung muss zutreffen"
+          >
+            Und
+          </button>
+          <button
+            type="button"
+            onClick={() => setFilterCombineMode("or")}
+            className={[
+              "et2-segment",
+              filterCombineMode === "or" ? "et2-segment-active" : "",
+            ].join(" ")}
+            aria-pressed={filterCombineMode === "or"}
+            title="Oder — mindestens eine aktive Bedingung reicht"
+          >
+            Oder
+          </button>
+        </div>
       </div>
 
       {hasScheduleFilters ? (
-        <>
-          <span className="et2-eyebrow inline-flex items-center gap-1">
-            <AlarmClock className="h-3 w-3" aria-hidden />
-            Zeit
-          </span>
+        <FilterCluster icon={<AlarmClock className="h-3.5 w-3.5" />} label="Zeit und Termine">
           {filterScheduleKinds.map((kind) => (
             <ScheduleFilterChip
               key={kind}
@@ -168,15 +195,11 @@ export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
               onClick={() => addFilterScheduleKind(kind)}
             />
           ))}
-        </>
+        </FilterCluster>
       ) : null}
 
       {hasColorFilters ? (
-        <>
-          <span className="et2-eyebrow inline-flex items-center gap-1">
-            <Palette className="h-3 w-3" aria-hidden />
-            Farben
-          </span>
+        <FilterCluster icon={<Palette className="h-3.5 w-3.5" />} label="Kartenfarben">
           {filterColors.map((color) => (
             <ColorFilterChip
               key={color}
@@ -192,15 +215,11 @@ export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
               onClick={() => addFilterColor(color)}
             />
           ))}
-        </>
+        </FilterCluster>
       ) : null}
 
       {hasTagFilters ? (
-        <>
-          <span className="et2-eyebrow inline-flex items-center gap-1">
-            <Tag className="h-3 w-3" aria-hidden />
-            Tags
-          </span>
+        <FilterCluster icon={<Tag className="h-3.5 w-3.5" />} label="Tags">
           {displayTags.map((t) => {
             const state = filterTagState(t, filterTags, filterExcludeTags);
             return (
@@ -212,16 +231,18 @@ export function TagFilterBar({ onOpenResults }: TagFilterBarProps) {
               />
             );
           })}
-        </>
+        </FilterCluster>
       ) : null}
 
       {hasAnyActiveFilter ? (
         <button
           type="button"
           onClick={() => clearBoardFilters()}
-          className="ml-1 text-[11px] text-[var(--muted)] underline-offset-2 hover:text-[var(--text)] hover:underline"
+          className="et2-icon-btn h-7 w-7 shrink-0 text-[var(--muted)] hover:text-[var(--text)]"
+          title="Alle Filter löschen"
+          aria-label="Alle Filter löschen"
         >
-          Alle Filter löschen
+          <X className="h-3.5 w-3.5" aria-hidden />
         </button>
       ) : null}
     </div>
@@ -281,6 +302,11 @@ function TagFilterChip({
   );
 }
 
+const SCHEDULE_ICONS: Record<ScheduleFilterKind, typeof CalendarDays> = {
+  due: CalendarDays,
+  reminder: Bell,
+};
+
 function ScheduleFilterChip({
   kind,
   active,
@@ -291,19 +317,21 @@ function ScheduleFilterChip({
   onClick: () => void;
 }) {
   const label = SCHEDULE_FILTER_LABELS[kind];
+  const Icon = SCHEDULE_ICONS[kind];
   return (
     <button
       type="button"
       onClick={onClick}
       className={[
         chipBase,
-        "gap-0.5 transition",
+        "gap-1 px-1.5 py-1 transition",
         active ? "et2-chip-active" : "et2-chip-ghost",
       ].join(" ")}
-      title={active ? "Filter entfernen" : `Nach „${label}“ filtern`}
+      title={active ? `„${label}“ entfernen` : `Nach „${label}“ filtern`}
       aria-label={active ? `Filter „${label}“ entfernen` : `Nach „${label}“ filtern`}
+      aria-pressed={active}
     >
-      {label}
+      <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden />
       {active ? <X className="h-3 w-3 opacity-70" aria-hidden /> : null}
     </button>
   );
