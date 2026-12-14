@@ -2,7 +2,14 @@
 
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { ChevronDown, ChevronRight, GripVertical, PanelLeftClose, PanelLeft, StickyNote } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
 
 import { buildBoardOutlineRows } from "@/lib/board-outline";
 import { isCoarsePointerDevice } from "@/lib/coarse-pointer";
@@ -13,6 +20,14 @@ import {
 } from "@/lib/outline-dnd";
 import { isNoteNode, nodeDisplayTitle } from "@/lib/tree-node-kind";
 import { listSchemeFromAppearance } from "@/lib/board-appearance";
+import {
+  clampOutlineRailWidth,
+  constrainOutlineRailWidth,
+  OUTLINE_RAIL_DEFAULT_WIDTH,
+  outlineRailWidthFromDrag,
+  readOutlineRailWidth,
+  writeOutlineRailWidth,
+} from "@/lib/outline-rail-width";
 import { noteAccentClasses } from "@/lib/note-accent";
 import { isTaskMarkedDone } from "@/lib/task-tags";
 import { useTaskTreeStore } from "@/store/task-tree-store";
@@ -381,6 +396,84 @@ export function OutlineRail({
   };
   const light = variant === "light";
 
+  const [panelWidth, setPanelWidth] = useState(OUTLINE_RAIL_DEFAULT_WIDTH);
+  const [resizing, setResizing] = useState(false);
+  const asideRef = useRef<HTMLElement>(null);
+  const resizeRef = useRef<{ startX: number; startWidth: number } | null>(null);
+
+  const applyPanelWidth = (next: number) => {
+    const row = asideRef.current?.parentElement;
+    if (!row) {
+      const clamped = clampOutlineRailWidth(next);
+      setPanelWidth(clamped);
+      return clamped;
+    }
+    const detail = row.querySelector<HTMLElement>("[data-task-list-detail-panel]");
+    const clamped = constrainOutlineRailWidth(
+      next,
+      row.clientWidth,
+      detail?.offsetWidth ?? 0,
+    );
+    setPanelWidth(clamped);
+    return clamped;
+  };
+
+  useEffect(() => {
+    if (light) return;
+    const stored = readOutlineRailWidth();
+    const frame = requestAnimationFrame(() => {
+      applyPanelWidth(stored);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [light]);
+
+  useEffect(() => {
+    if (!resizing) return;
+    const prevCursor = document.body.style.cursor;
+    const prevSelect = document.body.style.userSelect;
+    document.body.style.cursor = "ew-resize";
+    document.body.style.userSelect = "none";
+    return () => {
+      document.body.style.cursor = prevCursor;
+      document.body.style.userSelect = prevSelect;
+    };
+  }, [resizing]);
+
+  const onResizePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    resizeRef.current = { startX: e.clientX, startWidth: panelWidth };
+    setResizing(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+
+    const onMove = (ev: PointerEvent) => {
+      const start = resizeRef.current;
+      if (!start) return;
+      const next = outlineRailWidthFromDrag(start.startWidth, start.startX, ev.clientX);
+      applyPanelWidth(next);
+    };
+
+    const onUp = (ev: PointerEvent) => {
+      const start = resizeRef.current;
+      resizeRef.current = null;
+      setResizing(false);
+      if (start) {
+        const next = outlineRailWidthFromDrag(start.startWidth, start.startX, ev.clientX);
+        const clamped = applyPanelWidth(next);
+        writeOutlineRailWidth(clamped);
+      }
+      e.currentTarget.releasePointerCapture(ev.pointerId);
+      e.currentTarget.removeEventListener("pointermove", onMove);
+      e.currentTarget.removeEventListener("pointerup", onUp);
+      e.currentTarget.removeEventListener("pointercancel", onUp);
+    };
+
+    e.currentTarget.addEventListener("pointermove", onMove);
+    e.currentTarget.addEventListener("pointerup", onUp);
+    e.currentTarget.addEventListener("pointercancel", onUp);
+  };
+
   // Struktur: volle Hierarchie ohne Erledigt-Filter, damit Umsortieren vorhersehbar bleibt.
   const rows = useMemo(
     () => buildBoardOutlineRows(roots, false, completedTag, collapsedIds),
@@ -483,9 +576,22 @@ export function OutlineRail({
 
   return (
     <aside
-      className="et2-panel flex w-64 shrink-0 flex-col border-r md:w-72"
+      ref={asideRef}
+      className="et2-panel group/outline-rail relative flex shrink-0 flex-none flex-col border-r"
+      style={{ width: panelWidth }}
       data-et2-outline-rail
     >
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Struktur-Leiste Breite anpassen"
+        title="Breite ziehen"
+        className={[
+          "et2-resize-handle et2-resize-handle--right",
+          resizing ? "et2-resize-handle-active" : "",
+        ].join(" ")}
+        onPointerDown={onResizePointerDown}
+      />
       <div className="et2-panel-header flex items-center justify-between gap-2">
         <div className="min-w-0 px-1">
           <p className="et2-eyebrow">Struktur</p>

@@ -460,6 +460,12 @@ body {
     cursor: ew-resize;
   }
 
+  .et2-resize-handle--right {
+    left: auto;
+    right: 0;
+    transform: translateX(50%);
+  }
+
   .et2-resize-handle::after {
     content: "";
     position: absolute;
@@ -473,7 +479,8 @@ body {
     transition: opacity 120ms ease, background 120ms ease;
   }
 
-  .group\/detail-panel:hover .et2-resize-handle::after,
+  .group\/detail-panel:hover .et2-resize-handle:not(.et2-resize-handle--right)::after,
+  .group\/outline-rail:hover .et2-resize-handle--right::after,
   .et2-resize-handle-active::after {
     opacity: 1;
     background: color-mix(in srgb, var(--accent) 70%, var(--border));
