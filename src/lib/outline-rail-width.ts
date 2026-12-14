@@ -5,10 +5,9 @@ const LS_KEY = "et2-outline-rail-width";
 /** Matches the previous default (`md:w-72`). */
 export const OUTLINE_RAIL_DEFAULT_WIDTH = 288;
 export const OUTLINE_RAIL_MIN_WIDTH = 200;
-export const OUTLINE_RAIL_MAX_WIDTH = 520;
 
 export function clampOutlineRailWidth(px: number): number {
-  return Math.min(OUTLINE_RAIL_MAX_WIDTH, Math.max(OUTLINE_RAIL_MIN_WIDTH, px));
+  return Math.max(OUTLINE_RAIL_MIN_WIDTH, px);
 }
 
 /** Right-edge handle: pointer right (+Δx) widens, left narrows. */
@@ -26,7 +25,7 @@ export function maxOutlineRailWidthForWorkspace(
   listMinWidthPx: number = LIST_VIEW_MIN_COLUMN_WIDTH,
 ): number {
   const available = workspaceWidthPx - detailPanelWidthPx - listMinWidthPx;
-  return Math.max(OUTLINE_RAIL_MIN_WIDTH, Math.min(OUTLINE_RAIL_MAX_WIDTH, available));
+  return Math.max(OUTLINE_RAIL_MIN_WIDTH, available);
 }
 
 export function constrainOutlineRailWidth(

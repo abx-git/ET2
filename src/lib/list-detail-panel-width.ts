@@ -2,12 +2,11 @@ const LS_KEY = "et2-list-detail-panel-width";
 
 export const LIST_DETAIL_PANEL_DEFAULT_WIDTH = 320;
 export const LIST_DETAIL_PANEL_MIN_WIDTH = 256;
-export const LIST_DETAIL_PANEL_MAX_WIDTH = 640;
 /** Minimum pixel width reserved for the center list column beside outline + detail. */
 export const LIST_VIEW_MIN_COLUMN_WIDTH = 224;
 
 export function clampListDetailPanelWidth(px: number): number {
-  return Math.min(LIST_DETAIL_PANEL_MAX_WIDTH, Math.max(LIST_DETAIL_PANEL_MIN_WIDTH, px));
+  return Math.max(LIST_DETAIL_PANEL_MIN_WIDTH, px);
 }
 
 /**
@@ -34,7 +33,7 @@ export function maxDetailPanelWidthForWorkspace(
   listMinWidthPx: number = LIST_VIEW_MIN_COLUMN_WIDTH,
 ): number {
   const available = workspaceWidthPx - outlineWidthPx - listMinWidthPx;
-  return Math.max(LIST_DETAIL_PANEL_MIN_WIDTH, Math.min(LIST_DETAIL_PANEL_MAX_WIDTH, available));
+  return Math.max(LIST_DETAIL_PANEL_MIN_WIDTH, available);
 }
 
 export function constrainDetailPanelWidth(

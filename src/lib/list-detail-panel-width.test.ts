@@ -5,16 +5,15 @@ import {
   constrainDetailPanelWidth,
   listDetailPanelWidthFromDrag,
   listDetailPanelWidthFromPointer,
-  LIST_DETAIL_PANEL_MAX_WIDTH,
   LIST_DETAIL_PANEL_MIN_WIDTH,
   LIST_VIEW_MIN_COLUMN_WIDTH,
   maxDetailPanelWidthForWorkspace,
 } from "@/lib/list-detail-panel-width";
 
 describe("clampListDetailPanelWidth", () => {
-  it("clamps to min and max", () => {
+  it("enforces only a minimum width", () => {
     expect(clampListDetailPanelWidth(100)).toBe(LIST_DETAIL_PANEL_MIN_WIDTH);
-    expect(clampListDetailPanelWidth(9999)).toBe(LIST_DETAIL_PANEL_MAX_WIDTH);
+    expect(clampListDetailPanelWidth(9999)).toBe(9999);
     expect(clampListDetailPanelWidth(400)).toBe(400);
   });
 });
@@ -34,9 +33,9 @@ describe("listDetailPanelWidthFromPointer", () => {
 });
 
 describe("maxDetailPanelWidthForWorkspace", () => {
-  it("reserves minimum list column width", () => {
-    expect(maxDetailPanelWidthForWorkspace(1200, 288, LIST_VIEW_MIN_COLUMN_WIDTH)).toBe(
-      LIST_DETAIL_PANEL_MAX_WIDTH,
+  it("reserves minimum list column width without a fixed cap", () => {
+    expect(maxDetailPanelWidthForWorkspace(2400, 288, LIST_VIEW_MIN_COLUMN_WIDTH)).toBe(
+      2400 - 288 - LIST_VIEW_MIN_COLUMN_WIDTH,
     );
     expect(maxDetailPanelWidthForWorkspace(900, 288, LIST_VIEW_MIN_COLUMN_WIDTH)).toBe(
       900 - 288 - LIST_VIEW_MIN_COLUMN_WIDTH,
@@ -44,7 +43,7 @@ describe("maxDetailPanelWidthForWorkspace", () => {
   });
 
   it("constrainDetailPanelWidth caps desired width to available space", () => {
-    expect(constrainDetailPanelWidth(640, 900, 288)).toBe(
+    expect(constrainDetailPanelWidth(2000, 900, 288)).toBe(
       900 - 288 - LIST_VIEW_MIN_COLUMN_WIDTH,
     );
     expect(constrainDetailPanelWidth(400, 1400, 288)).toBe(400);
