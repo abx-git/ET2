@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   contextChildren,
   contextIdForRevealingNode,
+  contextListGapInsertIndex,
+  contextListNodes,
   contextParentId,
   contextPathIds,
   normalizeContextNodeId,
@@ -35,6 +37,25 @@ describe("board-context", () => {
 
   it("lists children of context node", () => {
     expect(contextChildren(roots, "a").map((n) => n.id)).toEqual(["a1", "a2"]);
+  });
+
+  it("contextListNodes includes context and children in navigate layout", () => {
+    expect(contextListNodes(roots, "a1").map((n) => n.id)).toEqual(["a1", "a11"]);
+    expect(contextListNodes(roots, "a11").map((n) => n.id)).toEqual(["a11"]);
+    expect(contextListNodes(roots, null).map((n) => n.id)).toEqual(["a", "b"]);
+  });
+
+  it("contextListNodes shows only context in expand layout", () => {
+    expect(contextListNodes(roots, "a", undefined, "expand").map((n) => n.id)).toEqual(["a"]);
+  });
+
+  it("maps gap insert indices when context row is present", () => {
+    const list = contextListNodes(roots, "a");
+    expect(contextListGapInsertIndex("a", list, null)).toBe(0);
+    expect(contextListGapInsertIndex("a", list, 0)).toBe(0);
+    expect(contextListGapInsertIndex("a", list, 1)).toBe(1);
+    expect(contextListGapInsertIndex("a", list, 2)).toBe(2);
+    expect(contextListGapInsertIndex(null, roots, 0)).toBe(1);
   });
 
   it("excludes symbols by default and includes them when asked", () => {
