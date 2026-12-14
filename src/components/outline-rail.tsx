@@ -20,6 +20,7 @@ import {
 } from "@/lib/outline-dnd";
 import { isNoteNode, nodeDisplayTitle } from "@/lib/tree-node-kind";
 import { listSchemeFromAppearance } from "@/lib/board-appearance";
+import { totalRightSidebarWidthPx } from "@/lib/detail-sidebar-layout";
 import {
   clampOutlineRailWidth,
   constrainOutlineRailWidth,
@@ -408,12 +409,8 @@ export function OutlineRail({
       setPanelWidth(clamped);
       return clamped;
     }
-    const detail = row.querySelector<HTMLElement>("[data-task-list-detail-panel]");
-    const clamped = constrainOutlineRailWidth(
-      next,
-      row.clientWidth,
-      detail?.offsetWidth ?? 0,
-    );
+    const detailWidth = totalRightSidebarWidthPx(row);
+    const clamped = constrainOutlineRailWidth(next, row.clientWidth, detailWidth);
     setPanelWidth(clamped);
     return clamped;
   };

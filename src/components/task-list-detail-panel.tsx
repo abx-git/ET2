@@ -5,8 +5,8 @@ import { Check, Copy, Maximize2, Trash2, X } from "lucide-react";
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 
 import { NoteMarkdownEditor } from "@/components/note-markdown-editor";
+import { applyDetailSidebarWidth } from "@/lib/detail-sidebar-layout";
 import {
-  constrainDetailPanelWidth,
   LIST_DETAIL_PANEL_DEFAULT_WIDTH,
   listDetailPanelWidthFromDrag,
   readListDetailPanelWidth,
@@ -54,17 +54,7 @@ export function TaskListDetailPanel({
   const resizeRef = useRef<{ startX: number; startWidth: number } | null>(null);
 
   const applyPanelWidth = (next: number) => {
-    const row = asideRef.current?.parentElement;
-    if (!row) {
-      setPanelWidth(next);
-      return next;
-    }
-    const outline = row.querySelector<HTMLElement>("[data-et2-outline-rail]");
-    const clamped = constrainDetailPanelWidth(
-      next,
-      row.clientWidth,
-      outline?.offsetWidth ?? 0,
-    );
+    const clamped = applyDetailSidebarWidth(asideRef.current, next);
     setPanelWidth(clamped);
     return clamped;
   };
@@ -179,10 +169,11 @@ export function TaskListDetailPanel({
   return (
     <aside
       ref={asideRef}
-      className="et2-panel group/detail-panel relative flex max-w-[min(640px,46vw)] shrink-0 flex-none flex-col border-l"
+      className="et2-panel group/detail-panel relative flex shrink-0 flex-none flex-col border-l"
       style={{ width: panelWidth }}
       aria-label="Aufgabendetails"
       data-task-list-detail-panel
+      data-et2-right-sidebar
     >
       <div
         role="separator"

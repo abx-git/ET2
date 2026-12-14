@@ -1,7 +1,21 @@
 "use client";
 
 import { Check, Copy, Pencil, Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from "react";
+
+import { applyDetailSidebarWidth } from "@/lib/detail-sidebar-layout";
+import {
+  LIST_DETAIL_PANEL_DEFAULT_WIDTH,
+  listDetailPanelWidthFromDrag,
+  readListDetailPanelWidth,
+  writeListDetailPanelWidth,
+} from "@/lib/list-detail-panel-width";
 
 import { NoteMarkdownContent } from "@/components/note-markdown-content";
 import { CardIconBadge } from "@/components/card-icon-badge";
@@ -164,6 +178,73 @@ export function TaskDetailSidebar({
 
   const [tagDraft, setTagDraft] = useState("");
   const [idCopied, setIdCopied] = useState(false);
+  const [panelWidth, setPanelWidth] = useState(LIST_DETAIL_PANEL_DEFAULT_WIDTH);
+  const [resizing, setResizing] = useState(false);
+  const asideRef = useRef<HTMLElement>(null);
+  const resizeRef = useRef<{ startX: number; startWidth: number } | null>(null);
+
+  const applyPanelWidth = (next: number) => {
+    const clamped = applyDetailSidebarWidth(asideRef.current, next);
+    setPanelWidth(clamped);
+    return clamped;
+  };
+
+  useEffect(() => {
+    const stored = readListDetailPanelWidth();
+    const frame = requestAnimationFrame(() => {
+      applyPanelWidth(stored);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    if (!resizing) return;
+    const prevCursor = document.body.style.cursor;
+    const prevSelect = document.body.style.userSelect;
+    document.body.style.cursor = "ew-resize";
+    document.body.style.userSelect = "none";
+    return () => {
+      document.body.style.cursor = prevCursor;
+      document.body.style.userSelect = prevSelect;
+    };
+  }, [resizing]);
+
+  const onResizePointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    e.stopPropagation();
+    resizeRef.current = { startX: e.clientX, startWidth: panelWidth };
+    setResizing(true);
+    e.currentTarget.setPointerCapture(e.pointerId);
+
+    const onMove = (ev: PointerEvent) => {
+      const start = resizeRef.current;
+      if (!start) return;
+      applyPanelWidth(
+        listDetailPanelWidthFromDrag(start.startWidth, start.startX, ev.clientX),
+      );
+    };
+
+    const onUp = (ev: PointerEvent) => {
+      const start = resizeRef.current;
+      resizeRef.current = null;
+      setResizing(false);
+      if (start) {
+        const clamped = applyPanelWidth(
+          listDetailPanelWidthFromDrag(start.startWidth, start.startX, ev.clientX),
+        );
+        writeListDetailPanelWidth(clamped);
+      }
+      e.currentTarget.releasePointerCapture(ev.pointerId);
+      e.currentTarget.removeEventListener("pointermove", onMove);
+      e.currentTarget.removeEventListener("pointerup", onUp);
+      e.currentTarget.removeEventListener("pointercancel", onUp);
+    };
+
+    e.currentTarget.addEventListener("pointermove", onMove);
+    e.currentTarget.addEventListener("pointerup", onUp);
+    e.currentTarget.addEventListener("pointercancel", onUp);
+  };
 
   useEffect(() => {
     setTagDraft("");
@@ -180,9 +261,20 @@ export function TaskDetailSidebar({
 
   return (
     <aside
-      className="flex w-72 shrink-0 flex-col border-l border-[var(--border)] bg-[var(--panel-solid)] text-[var(--text)]"
+      ref={asideRef}
+      className="group/detail-panel relative flex shrink-0 flex-none flex-col border-l border-[var(--border)] bg-[var(--panel-solid)] text-[var(--text)]"
+      style={{ width: panelWidth }}
       aria-label="Kartendetails"
+      data-et2-right-sidebar
     >
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Panelbreite anpassen"
+        title="Breite ziehen"
+        className={["et2-resize-handle", resizing ? "et2-resize-handle-active" : ""].join(" ")}
+        onPointerDown={onResizePointerDown}
+      />
       <div className="flex shrink-0 items-center justify-between border-b border-[var(--border)] px-3 py-2.5">
         <h2 className="text-sm font-semibold text-[var(--text)]">Details</h2>
         {(node || relation || group) && (
