@@ -144,7 +144,7 @@ import {
 } from "@/lib/split-pane-transfer";
 import {
   contextChildren,
-  contextListNodes,
+  contextListNodes as getContextListNodes,
   contextPathNodes,
 } from "@/lib/board-context";
 import {
@@ -1397,7 +1397,7 @@ export function TaskBoard() {
     };
     const result = {} as Record<BoardPaneId, TaskNode[]>;
     for (const pane of BOARD_PANE_IDS) {
-      result[pane] = contextListNodes(
+      result[pane] = getContextListNodes(
         filteredRoots,
         contextByPane[pane],
         childOptions,
