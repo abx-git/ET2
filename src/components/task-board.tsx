@@ -144,6 +144,7 @@ import {
 } from "@/lib/split-pane-transfer";
 import {
   contextChildren,
+  contextListNodes,
   contextPathNodes,
 } from "@/lib/board-context";
 import {
@@ -1389,12 +1390,28 @@ export function TaskBoard() {
   );
 
   const contextListNodesByPane = useMemo(() => {
+    const layout = cardInteractionMode === "expand" ? "expand" : "navigate";
+    const childOptions = {
+      hideCompleted: hideCompletedTasks,
+      completedTag,
+    };
     const result = {} as Record<BoardPaneId, TaskNode[]>;
     for (const pane of BOARD_PANE_IDS) {
-      result[pane] = contextChildren(filteredRoots, contextByPane[pane]);
+      result[pane] = contextListNodes(
+        filteredRoots,
+        contextByPane[pane],
+        childOptions,
+        layout,
+      );
     }
     return result;
-  }, [filteredRoots, contextByPane]);
+  }, [
+    filteredRoots,
+    contextByPane,
+    cardInteractionMode,
+    hideCompletedTasks,
+    completedTag,
+  ]);
 
   const contextListNodes = contextListNodesByPane[activePane];
 
@@ -1661,14 +1678,9 @@ export function TaskBoard() {
         }
         if (shouldDrillIn && nextId) {
           drillIntoNode(nextId);
-          const kids = contextChildren(useTaskTreeStore.getState().roots, nextId, {
-            hideCompleted: hideCompletedTasks,
-            completedTag,
-          });
-          const first = firstContextCardId(kids);
-          setKeyboardFocusNodeId(first);
+          setKeyboardFocusNodeId(nextId);
           setSearchFocusNodeId(null);
-          if (first) setScrollToNodeId(first);
+          setScrollToNodeId(nextId);
           return;
         }
         if (!nextId) return;
@@ -2005,16 +2017,11 @@ export function TaskBoard() {
     (nodeId: string, pane: BoardPaneId = activePane) => {
       if (pane !== activePane) setActivePane(pane);
       drillIntoNode(nodeId, pane);
-      const kids = contextChildren(useTaskTreeStore.getState().roots, nodeId, {
-        hideCompleted: hideCompletedTasks,
-        completedTag,
-      });
-      const first = firstContextCardId(kids);
-      setKeyboardFocusNodeId(first, pane);
+      setKeyboardFocusNodeId(nodeId, pane);
       setSearchFocusNodeId(null);
-      if (first) setScrollToNodeId(first);
+      setScrollToNodeId(nodeId);
     },
-    [drillIntoNode, hideCompletedTasks, completedTag, activePane, setActivePane, setKeyboardFocusNodeId],
+    [drillIntoNode, activePane, setActivePane, setKeyboardFocusNodeId],
   );
 
   const handleOutlineSelect = useCallback(
@@ -2092,8 +2099,7 @@ export function TaskBoard() {
         onNavigateTo={(id) => {
           setActivePane(paneId);
           setContextNodeId(id, paneId);
-          const kids = contextChildren(useTaskTreeStore.getState().roots, id);
-          setKeyboardFocusNodeId(firstContextCardId(kids), paneId);
+          setKeyboardFocusNodeId(id, paneId);
         }}
         onDrillUp={() => {
           setActivePane(paneId);

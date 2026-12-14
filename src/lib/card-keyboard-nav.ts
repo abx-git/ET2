@@ -59,6 +59,10 @@ export function navigateContextCard(
   }
   const node = siblings[idx];
   if (node.children.length === 0) return { nextId: null };
+  const nextInList = siblings[idx + 1];
+  if (nextInList && node.children.some((c) => c.id === nextInList.id)) {
+    return { nextId: nextInList.id };
+  }
   return { nextId: node.id, shouldDrillIn: true };
 }
 

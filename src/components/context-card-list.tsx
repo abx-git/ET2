@@ -6,6 +6,7 @@ import { useEffect } from "react";
 import type { CardFieldVisibility } from "@/lib/card-field-visibility";
 import type { CardInteractionMode } from "@/lib/card-expand";
 import { visibleChildrenOf } from "@/lib/card-expand";
+import { contextListGapInsertIndex } from "@/lib/board-context";
 import type { BoardPaneId } from "@/lib/board-pane";
 import { listSchemeFromAppearance } from "@/lib/board-appearance";
 import { noteAccentClasses } from "@/lib/note-accent";
@@ -366,7 +367,7 @@ export function ContextCardList({
         <StripInsertTarget
           paneId={paneId}
           listParentId={contextNodeId}
-          insertIndex={0}
+          insertIndex={contextListGapInsertIndex(contextNodeId, nodes, null)}
           emptyHint={nodes.length === 0}
           splitHints={splitHints}
         />
@@ -397,7 +398,7 @@ export function ContextCardList({
               <StripInsertTarget
                 paneId={paneId}
                 listParentId={contextNodeId}
-                insertIndex={index + 1}
+                insertIndex={contextListGapInsertIndex(contextNodeId, nodes, index)}
               />
             </div>
           );

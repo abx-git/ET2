@@ -43,6 +43,11 @@ describe("navigateContextCard", () => {
     expect(navigateContextCard(siblings, "c", "down").nextId).toBeNull();
   });
 
+  it("right focuses inlined child when context row lists children", () => {
+    const inl = [node("a", "A", [node("a1", "A1")]), node("a1", "A1")];
+    expect(navigateContextCard(inl, "a", "right")).toEqual({ nextId: "a1" });
+  });
+
   it("drill-in nach rechts, drill-up nach links", () => {
     expect(navigateContextCard(siblings, "a", "right")).toEqual({
       nextId: "a",
