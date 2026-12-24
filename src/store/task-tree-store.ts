@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { temporal } from "zundo";
 
-import { contextChildren, contextIdForRevealingNode, contextPathIds } from "@/lib/board-context";
+import { contextChildren, contextIdForRevealingNode } from "@/lib/board-context";
 import {
   flattenCanvasVisibleNodes,
   type CanvasVisibleNode,
@@ -89,8 +89,7 @@ import {
 } from "@/lib/task-relations";
 import {
   ensureCanvasLayout,
-  layoutMissingAncestorPositions,
-  layoutMissingChildPositions,
+  layoutVisibleCanvasNodes,
   nodeHasCanvasPosition,
   replaceSiblingsInForest,
 } from "@/lib/canvas-layout";
@@ -1491,30 +1490,7 @@ export const useTaskTreeStore = create<TaskTreeState>()(
 
   ensureCanvasVisibleLayout: (visible) => {
     set((s) => {
-      let nextRoots = s.roots;
-      const pathIds = contextPathIds(nextRoots, s.contextNodeId);
-      if (s.canvasShowAncestors && pathIds.length > 0) {
-        const laidAncestors = layoutMissingAncestorPositions(nextRoots, pathIds);
-        if (laidAncestors !== nextRoots) nextRoots = laidAncestors;
-      }
-      const parentsToLayout = new Set<string>();
-      for (const entry of visible) {
-        if (entry.role === "focus" || entry.role === "ancestor") {
-          if (entry.node.children.some((c) => !nodeHasCanvasPosition(c))) {
-            parentsToLayout.add(entry.node.id);
-          }
-        }
-        if (entry.role === "descendant" && entry.parentId) {
-          const parent = findNodeById(nextRoots, entry.parentId);
-          if (parent?.children.some((c) => !nodeHasCanvasPosition(c))) {
-            parentsToLayout.add(entry.parentId);
-          }
-        }
-      }
-      for (const parentId of parentsToLayout) {
-        const laid = layoutMissingChildPositions(nextRoots, parentId);
-        if (laid !== nextRoots) nextRoots = laid;
-      }
+      const nextRoots = layoutVisibleCanvasNodes(s.roots, visible);
       if (nextRoots === s.roots) return {};
       return {
         roots: nextRoots,

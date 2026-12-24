@@ -1,4 +1,6 @@
+import type { CanvasVisibleNode } from "@/lib/canvas-visible-nodes";
 import { defaultCardSize } from "@/lib/card-type-registry";
+import { taskCardRect, type ElementRect } from "@/lib/connector-geometry";
 import { findNodeById, updateNodeFields } from "@/lib/tree-utils";
 import type { TaskNode } from "@/types/task-node";
 
@@ -69,6 +71,113 @@ const CHILD_OFFSET_X = 40;
 const CHILD_ROW_Y = 28;
 const CHILD_GAP_X = 24;
 const ANCESTOR_GAP_Y = 56;
+const LAYOUT_GAP = 16;
+
+export function rectsOverlap(a: ElementRect, b: ElementRect, gap = LAYOUT_GAP): boolean {
+  return !(
+    a.x + a.w + gap <= b.x ||
+    b.x + b.w + gap <= a.x ||
+    a.y + a.h + gap <= b.y ||
+    b.y + b.h + gap <= a.y
+  );
+}
+
+function findFreeSlot(desired: ElementRect, occupied: ElementRect[]): { x: number; y: number } {
+  let { x, y } = desired;
+  const { w, h } = desired;
+  const startX = x;
+  for (let i = 0; i < 400; i++) {
+    const candidate = { x, y, w, h };
+    if (!occupied.some((o) => rectsOverlap(candidate, o))) {
+      return { x, y };
+    }
+    x += w + LAYOUT_GAP;
+    if (x > startX + 8 * (w + LAYOUT_GAP)) {
+      x = startX;
+      y += h + LAYOUT_GAP;
+    }
+  }
+  return { x: startX, y: y + h + LAYOUT_GAP };
+}
+
+function desiredRectForVisibleEntry(
+  roots: TaskNode[],
+  entry: CanvasVisibleNode,
+  visible: readonly CanvasVisibleNode[],
+): ElementRect {
+  const node = findNodeById(roots, entry.node.id);
+  if (!node) {
+    const size = defaultCardSize("card");
+    return { x: ORIGIN_X, y: ORIGIN_Y, w: size.width, h: size.height };
+  }
+  const size = defaultCardSize(node.kind, node.symbolType);
+  const w = node.width ?? size.width;
+  const h = node.height ?? size.height;
+
+  if (entry.role === "ancestor") {
+    const anchor = visible.find((v) => v.treeDepth === entry.treeDepth + 1);
+    if (anchor) {
+      const anchorNode = findNodeById(roots, anchor.node.id);
+      if (anchorNode && nodeHasCanvasPosition(anchorNode)) {
+        const ar = taskCardRect(anchorNode);
+        return { x: ar.x, y: ar.y - h - ANCESTOR_GAP_Y, w, h };
+      }
+    }
+    return { x: ORIGIN_X, y: ORIGIN_Y, w, h };
+  }
+
+  if (entry.parentId) {
+    const parent = findNodeById(roots, entry.parentId);
+    if (parent && nodeHasCanvasPosition(parent)) {
+      const pr = taskCardRect(parent);
+      const siblings = parent.children.filter((c) => !nodeHasCanvasPosition(c));
+      const col = Math.max(0, siblings.findIndex((c) => c.id === node.id));
+      return {
+        x: pr.x + CHILD_OFFSET_X + col * (w + CHILD_GAP_X),
+        y: pr.y + pr.h + CHILD_ROW_Y,
+        w,
+        h,
+      };
+    }
+  }
+
+  return { x: ORIGIN_X, y: ORIGIN_Y, w, h };
+}
+
+/**
+ * Weist sichtbaren Knoten ohne Position koordinaten zu und vermeidet Überlappungen
+ * mit bereits positionierten sichtbaren Karten.
+ */
+export function layoutVisibleCanvasNodes(
+  roots: TaskNode[],
+  visible: readonly CanvasVisibleNode[],
+): TaskNode[] {
+  let nextRoots = roots;
+  const sorted = [...visible].sort((a, b) => a.treeDepth - b.treeDepth);
+  const occupied: ElementRect[] = [];
+
+  for (const entry of sorted) {
+    const node = findNodeById(nextRoots, entry.node.id);
+    if (!node || !nodeHasCanvasPosition(node)) continue;
+    occupied.push(taskCardRect(node));
+  }
+
+  for (const entry of sorted) {
+    const node = findNodeById(nextRoots, entry.node.id);
+    if (!node || nodeHasCanvasPosition(node)) continue;
+    const desired = desiredRectForVisibleEntry(nextRoots, entry, visible);
+    const slot = findFreeSlot(desired, occupied);
+    nextRoots = updateNodeFields(nextRoots, node.id, {
+      x: slot.x,
+      y: slot.y,
+      width: desired.w,
+      height: desired.h,
+    });
+    occupied.push({ x: slot.x, y: slot.y, w: desired.w, h: desired.h });
+  }
+
+  return nextRoots;
+}
 
 function layoutChildrenUnderParent(parent: TaskNode, children: TaskNode[]): TaskNode[] {
   if (children.length === 0) return children;

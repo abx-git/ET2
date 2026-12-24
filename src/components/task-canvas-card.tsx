@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 
 import { NoteMarkdownContent } from "@/components/note-markdown-content";
 import { CardIconBadge } from "@/components/card-icon-badge";
@@ -184,6 +184,26 @@ export function TaskCanvasCard({
   const hasChildren = node.children.length > 0;
   const linkHref = !note ? taskLinkHref(node.link) : null;
   const showHandles = isFocusLayer && (selected || hovered);
+  const [dragHandleHover, setDragHandleHover] = useState(false);
+
+  const beginMoveDrag = (e: ReactPointerEvent<HTMLElement>) => {
+    if (e.button !== 0 || editing || !isFocusLayer) return;
+    e.stopPropagation();
+    onSelect(e.shiftKey);
+    const host =
+      (e.currentTarget.closest("[data-canvas-card-id]") as HTMLElement | null) ??
+      e.currentTarget;
+    host.setPointerCapture(e.pointerId);
+    drag.current = {
+      ox: e.clientX,
+      oy: e.clientY,
+      sx: rect.x,
+      sy: rect.y,
+      lastDx: 0,
+      lastDy: 0,
+      moved: false,
+    };
+  };
 
   const beginEdit = () => {
     onSelect(false);
@@ -275,9 +295,12 @@ export function TaskCanvasCard({
   return (
     <div
       data-canvas-card-id={node.id}
+      data-canvas-movable={isFocusLayer ? "true" : undefined}
+      data-canvas-preview={!isFocusLayer ? canvasDepthRole : undefined}
       className={[
         "et2-canvas-card group/card absolute flex flex-col transition-[box-shadow,opacity,filter] duration-150",
-        editing ? "" : "select-none cursor-grab active:cursor-grabbing",
+        editing ? "" : "select-none",
+        isFocusLayer ? "cursor-default" : "",
         colorClass,
         selected
           ? multiSelected
@@ -293,7 +316,13 @@ export function TaskCanvasCard({
         done ? "opacity-50 saturate-50" : "",
         overdue ? "ring-1 ring-red-400/80" : "",
         dimmed ? "opacity-25" : "",
-        !isFocusLayer ? "cursor-pointer shadow-md shadow-black/10" : "",
+        isFocusLayer
+          ? selected
+            ? "ring-1 ring-sky-300/50"
+            : hovered
+              ? "ring-1 ring-slate-300/70"
+              : ""
+          : "cursor-pointer shadow-md shadow-black/10 ring-1 ring-dashed ring-slate-400/55 bg-[var(--list-card)]/95",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -321,20 +350,10 @@ export function TaskCanvasCard({
       onPointerLeave={() => { if (!drag.current) setHovered(false); }}
       onPointerDown={(e) => {
         if (e.button !== 0) return;
+        if ((e.target as Element | null)?.closest("[data-canvas-drag-handle]")) return;
         e.stopPropagation();
-        if (!isFocusLayer) return;
-        if (editing) return;
+        if (!isFocusLayer || editing) return;
         onSelect(e.shiftKey);
-        (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-        drag.current = {
-          ox: e.clientX,
-          oy: e.clientY,
-          sx: rect.x,
-          sy: rect.y,
-          lastDx: 0,
-          lastDy: 0,
-          moved: false,
-        };
       }}
       onClick={(e) => {
         e.stopPropagation();
@@ -420,6 +439,37 @@ export function TaskCanvasCard({
         onContextMenu?.(e);
       }}
     >
+      {isFocusLayer && !editing ? (
+        <button
+          type="button"
+          data-canvas-drag-handle
+          aria-label="Verschieben"
+          title="Verschieben"
+          className={[
+            "absolute left-2 right-2 top-1 z-20 flex h-6 items-center justify-center gap-1 rounded-md border border-slate-200/90 bg-white/95 text-[10px] font-medium text-slate-500 shadow-sm transition",
+            "cursor-grab active:cursor-grabbing",
+            dragHandleHover || selected || hovered || coarsePointer
+              ? "pointer-events-auto opacity-100"
+              : "pointer-events-none opacity-0 group-hover/card:pointer-events-auto group-hover/card:opacity-100",
+            dragHandleHover ? "border-sky-300 text-sky-700" : "",
+          ].join(" ")}
+          onPointerEnter={() => setDragHandleHover(true)}
+          onPointerLeave={() => setDragHandleHover(false)}
+          onPointerDown={beginMoveDrag}
+          onClick={(e) => e.stopPropagation()}
+        >
+          <svg className="h-3 w-3 text-current" viewBox="0 0 16 16" fill="currentColor" aria-hidden>
+            <circle cx="4" cy="4" r="1.2" />
+            <circle cx="8" cy="4" r="1.2" />
+            <circle cx="12" cy="4" r="1.2" />
+            <circle cx="4" cy="8" r="1.2" />
+            <circle cx="8" cy="8" r="1.2" />
+            <circle cx="12" cy="8" r="1.2" />
+          </svg>
+          Verschieben
+        </button>
+      ) : null}
+
       {/* Accent bar */}
       <div className={`h-2 w-full shrink-0 rounded-t-xl ${accent}`} />
 
