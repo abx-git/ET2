@@ -1,7 +1,11 @@
 import { create } from "zustand";
 import { temporal } from "zundo";
 
-import { contextChildren, contextIdForRevealingNode } from "@/lib/board-context";
+import { contextChildren, contextIdForRevealingNode, contextPathIds } from "@/lib/board-context";
+import {
+  flattenCanvasVisibleNodes,
+  type CanvasVisibleNode,
+} from "@/lib/canvas-visible-nodes";
 import {
   DEFAULT_PANE_CONTEXTS,
   normalizePaneContexts,
@@ -85,6 +89,8 @@ import {
 } from "@/lib/task-relations";
 import {
   ensureCanvasLayout,
+  layoutMissingAncestorPositions,
+  layoutMissingChildPositions,
   nodeHasCanvasPosition,
   replaceSiblingsInForest,
 } from "@/lib/canvas-layout";
@@ -368,6 +374,15 @@ export interface TaskTreeState {
   canvasViewport: CanvasViewport;
   setCanvasViewport: (viewport: CanvasViewport) => void;
   /**
+   * Sichtbare Nachfahren-Tiefen unter Fokus-Kinder (1 = nur Fokus wie bisher).
+   * Nicht persistiert.
+   */
+  canvasDescendantLevels: number | null;
+  setCanvasDescendantLevels: (levels: number | null) => void;
+  /** Vorfahren-Kette beim Drill anzeigen (nicht persistiert). */
+  canvasShowAncestors: boolean;
+  setCanvasShowAncestors: (show: boolean) => void;
+  /**
    * True während Ziehen/Resize/Rotate auf dem Canvas.
    * Nicht in der Undo-Historie; Autosave überspringt teure Persist-Keys.
    */
@@ -407,6 +422,8 @@ export interface TaskTreeState {
 
   /** Fehlende Positionen der aktuellen Kontext-Ebene per Grid setzen. */
   ensureContextCanvasLayout: (pane?: BoardPaneId) => void;
+  /** Layout für sichtbare Vorfahren/Nachfahren ohne Position (Mehrebenen-Canvas). */
+  ensureCanvasVisibleLayout: (visible: readonly CanvasVisibleNode[]) => void;
   /** Karte auf dem Canvas verschieben. */
   moveCanvasNode: (nodeId: string, x: number, y: number) => void;
   /** Kartengröße ändern (E2-Style: inkl. x/y bei Ankern an gegenüberliegender Kante). */
@@ -725,6 +742,8 @@ export const useTaskTreeStore = create<TaskTreeState>()(
   appearance: { ...DEFAULT_APPEARANCE },
   boardViewMode: "list",
   canvasViewport: { ...DEFAULT_CANVAS_VIEWPORT },
+  canvasDescendantLevels: 1,
+  canvasShowAncestors: true,
   canvasGeometryGesture: false,
   canvasGroups: {} as Record<string, CanvasGroup[]>,
   relationConnectMode: false,
@@ -1291,6 +1310,18 @@ export const useTaskTreeStore = create<TaskTreeState>()(
     set({ canvasViewport: viewport });
   },
 
+  setCanvasDescendantLevels: (levels) => {
+    if (levels === null) {
+      set({ canvasDescendantLevels: null });
+      return;
+    }
+    set({ canvasDescendantLevels: Math.max(1, Math.floor(levels)) });
+  },
+
+  setCanvasShowAncestors: (show) => {
+    set({ canvasShowAncestors: show });
+  },
+
   beginCanvasGeometryGesture: () => {
     if (get().canvasGeometryGesture) return;
     set({ canvasGeometryGesture: true });
@@ -1451,6 +1482,40 @@ export const useTaskTreeStore = create<TaskTreeState>()(
       const laidOut = ensureCanvasLayout(children);
       if (laidOut === children) return {};
       const nextRoots = replaceSiblingsInForest(s.roots, contextId, laidOut);
+      return {
+        roots: nextRoots,
+        pathIds: normalizePathIds(nextRoots, s.pathIds),
+      };
+    });
+  },
+
+  ensureCanvasVisibleLayout: (visible) => {
+    set((s) => {
+      let nextRoots = s.roots;
+      const pathIds = contextPathIds(nextRoots, s.contextNodeId);
+      if (s.canvasShowAncestors && pathIds.length > 0) {
+        const laidAncestors = layoutMissingAncestorPositions(nextRoots, pathIds);
+        if (laidAncestors !== nextRoots) nextRoots = laidAncestors;
+      }
+      const parentsToLayout = new Set<string>();
+      for (const entry of visible) {
+        if (entry.role === "focus" || entry.role === "ancestor") {
+          if (entry.node.children.some((c) => !nodeHasCanvasPosition(c))) {
+            parentsToLayout.add(entry.node.id);
+          }
+        }
+        if (entry.role === "descendant" && entry.parentId) {
+          const parent = findNodeById(nextRoots, entry.parentId);
+          if (parent?.children.some((c) => !nodeHasCanvasPosition(c))) {
+            parentsToLayout.add(entry.parentId);
+          }
+        }
+      }
+      for (const parentId of parentsToLayout) {
+        const laid = layoutMissingChildPositions(nextRoots, parentId);
+        if (laid !== nextRoots) nextRoots = laid;
+      }
+      if (nextRoots === s.roots) return {};
       return {
         roots: nextRoots,
         pathIds: normalizePathIds(nextRoots, s.pathIds),

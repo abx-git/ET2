@@ -43,6 +43,7 @@ import {
   SYMBOL_GROUPS,
   type SymbolType,
 } from "@/lib/diagram-symbol";
+import { DepthLevelsControl } from "@/components/depth-levels-control";
 import {
   TASK_RELATION_TYPE_LABELS,
   TASK_RELATION_TYPES,
@@ -81,6 +82,13 @@ export interface CanvasToolbarProps {
   onPickSymbol: (type: SymbolType) => void;
   onCancelPlacing: () => void;
   onOpenHelp: () => void;
+  canvasMaxDepth?: number;
+  canvasDescendantLevels?: number | null;
+  onApplyCanvasDepth?: (level: number) => void;
+  onExpandCanvasDepth?: () => void;
+  canvasShowAncestors?: boolean;
+  onToggleCanvasAncestors?: () => void;
+  contextDrilled?: boolean;
 }
 
 const iconClass = "h-3.5 w-3.5 shrink-0";
@@ -165,6 +173,13 @@ export function CanvasToolbar({
   onPickSymbol,
   onCancelPlacing,
   onOpenHelp,
+  canvasMaxDepth = 1,
+  canvasDescendantLevels = 1,
+  onApplyCanvasDepth,
+  onExpandCanvasDepth,
+  canvasShowAncestors = true,
+  onToggleCanvasAncestors,
+  contextDrilled = false,
 }: CanvasToolbarProps) {
   const [menu, setMenu] = useState<Exclude<ToolbarMenuId, "symbols"> | null>(null);
   const [promptCopied, setPromptCopied] = useState(false);
@@ -375,6 +390,26 @@ export function CanvasToolbar({
       ) : null}
 
       <ToolbarDivider />
+
+      {canvasMaxDepth > 1 && onApplyCanvasDepth && onExpandCanvasDepth ? (
+        <DepthLevelsControl
+          label="Tiefe"
+          maxLevel={canvasMaxDepth}
+          onApplyLevel={onApplyCanvasDepth}
+          onExpandAll={onExpandCanvasDepth}
+          className="mx-1 hidden sm:flex"
+        />
+      ) : null}
+      {contextDrilled && onToggleCanvasAncestors ? (
+        <button
+          type="button"
+          className={[btnClass, canvasShowAncestors ? "text-sky-800" : ""].join(" ")}
+          title="Vorfahren auf dem Canvas ein- oder ausblenden"
+          onClick={onToggleCanvasAncestors}
+        >
+          ↑
+        </button>
+      ) : null}
 
       <button
         type="button"

@@ -6,7 +6,7 @@ Hierarchische Aufgaben wie **T2** (Outline, Suche, Filter, lokale JSON) plus ein
 
 **Navigation (Liste):** Outline links, Breadcrumb oben, in der Mitte die Kinder der aktuellen Ebene.
 
-**Navigation (Canvas):** dieselbe Ebene als Kartenfläche — Pan/Zoom, Drag, Verbinden per Pfeil, Doppelklick = hinein.
+**Navigation (Canvas):** Fokus-Ebene als Kartenfläche — optional weitere Kind-Ebenen und die Vorfahren-Kette (klein, mit Baum-Linien); Klick auf Vorschau-Karte springt dorthin; Pan/Zoom, Drag, Pfeile, Doppelklick = hinein, Rechtsklick = Unterkarte.
 
 ## Sofort loslegen
 
