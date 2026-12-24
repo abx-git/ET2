@@ -92,7 +92,8 @@ export function KeyboardShortcutsHelpDialog({ open, onClose }: KeyboardShortcuts
         { keys: "Ziehen (leer)", description: "Arbeitsbereich verschieben (Pan)" },
         { keys: "Mittlere Maustaste / Leertaste + Ziehen", description: "Pan (Alternative)" },
         { keys: "Shift + Ziehen (leer)", description: "Lasso: mehrere Karten auswählen" },
-        { keys: "Ziehen (Karte)", description: "Karte verschieben" },
+        { keys: "Griff „Verschieben“", description: "Fokus-Karte verschieben (Grab-Cursor)" },
+        { keys: "Gestrichelte Karte", description: "Andere Ebene — Klick springt dorthin (nicht verschiebbar)" },
         { keys: "Karte auf Karte legen", description: "Als Unterkarte einhängen (Nest)" },
         {
           keys: "Karte auf Notiz legen",
@@ -107,6 +108,7 @@ export function KeyboardShortcutsHelpDialog({ open, onClose }: KeyboardShortcuts
         { keys: "Rechtsklick → Unterkarte", description: "Kind-Karte an der gewählten Karte anlegen" },
         { keys: "Doppelklick (leer)", description: "Neue Karte anlegen" },
         { keys: "Mausrad", description: "Pan · Ctrl/Cmd + Rad = Zoom" },
+        { keys: "Zoom-Leiste unten", description: "− / + und „Zeige alles“ (alle sichtbaren Karten einpassen)" },
         { keys: "Ecken / Kanten", description: "Größe ändern · Drehgriff oben = rotieren" },
         { keys: "Klick auf Pfeil", description: "Pfeil auswählen · Ansatzpunkte an den Karten" },
         { keys: "Ansatzpunkt ziehen", description: "Pfeil-Ende umhängen (auf andere Geschwisterkarte)" },

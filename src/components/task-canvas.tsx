@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { flushSync } from "react-dom";
 
 import { CanvasToolbar } from "@/components/canvas-toolbar";
+import { CanvasZoomBar } from "@/components/canvas-zoom-bar";
 import { JsonPasteImportDialog, TextExportPreviewDialog } from "@/components/json-clipboard-dialog";
 import { TaskCanvasCard } from "@/components/task-canvas-card";
 import { TaskCanvasSymbol } from "@/components/task-canvas-symbol";
@@ -45,9 +46,12 @@ import {
 import {
   DEFAULT_CANVAS_VIEWPORT,
   fitViewportToBounds,
+  MAX_ZOOM,
+  MIN_ZOOM,
   screenToWorld,
   unionWorldBounds,
   zoomAtPoint,
+  zoomAtViewCenter,
   ZOOM_STEP,
   type CanvasViewport,
 } from "@/lib/canvas-viewport";
@@ -496,6 +500,17 @@ export function TaskCanvas({
       setCanvasDropRef(el);
     },
     [setCanvasDropRef],
+  );
+
+  const applyZoomStep = useCallback(
+    (delta: number) => {
+      const el = shellRef.current;
+      const w = el?.getBoundingClientRect().width ?? 800;
+      const h = el?.getBoundingClientRect().height ?? 600;
+      const vp = useTaskTreeStore.getState().canvasViewport;
+      setCanvasViewport(zoomAtViewCenter(vp, delta, w, h));
+    },
+    [setCanvasViewport],
   );
 
   const fitAllCardsInView = useCallback((): boolean => {
@@ -1794,6 +1809,14 @@ export function TaskCanvas({
             )}
           </div>
         )}
+        <CanvasZoomBar
+          zoom={canvasViewport.zoom}
+          minZoom={MIN_ZOOM}
+          maxZoom={MAX_ZOOM}
+          onZoomOut={() => applyZoomStep(-ZOOM_STEP)}
+          onZoomIn={() => applyZoomStep(ZOOM_STEP)}
+          onFitAll={() => fitAllCardsInView()}
+        />
       </div>
       </div>
       <TaskDetailSidebar

@@ -7,6 +7,8 @@ import {
   MIN_ZOOM,
   fitViewportToBounds,
   unionWorldBounds,
+  zoomAtViewCenter,
+  ZOOM_STEP,
 } from "./canvas-viewport";
 
 describe("unionWorldBounds", () => {
@@ -21,6 +23,17 @@ describe("unionWorldBounds", () => {
         { x: 200, y: 80, w: 100, h: 40 },
       ]),
     ).toEqual({ minX: 0, minY: 0, maxX: 300, maxY: 120 });
+  });
+});
+
+describe("zoomAtViewCenter", () => {
+  it("zooms in around view center", () => {
+    const vp = { x: 100, y: 50, zoom: 1 };
+    const next = zoomAtViewCenter(vp, ZOOM_STEP, 800, 600);
+    expect(next.zoom).toBeCloseTo(1 + ZOOM_STEP, 5);
+    const worldCx = (400 - vp.x) / vp.zoom;
+    const screenCx = worldCx * next.zoom + next.x;
+    expect(screenCx).toBeCloseTo(400, 4);
   });
 });
 
