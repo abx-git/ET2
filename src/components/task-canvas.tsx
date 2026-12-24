@@ -8,6 +8,7 @@ import { CanvasToolbar } from "@/components/canvas-toolbar";
 import { JsonPasteImportDialog, TextExportPreviewDialog } from "@/components/json-clipboard-dialog";
 import { TaskCanvasCard } from "@/components/task-canvas-card";
 import { TaskCanvasSymbol } from "@/components/task-canvas-symbol";
+import { TaskHierarchyConnectors } from "@/components/task-hierarchy-connectors";
 import { TaskConnectors } from "@/components/task-connectors";
 import { TaskDetailSidebar } from "@/components/task-detail-sidebar";
 import { CanvasGroupBox } from "@/components/canvas-group-box";
@@ -16,8 +17,13 @@ import { contextChildren, contextPathIds } from "@/lib/board-context";
 import { parseEt2vImport } from "@/lib/board-import-text";
 import { boardPayloadFromStoreState } from "@/lib/file-board-reconcile";
 import { encodeEt2vFromPayload, et2vExportFilename } from "@/lib/et2v";
-import { nodeMatchesBoardFilters } from "@/lib/board-filters";
+import { displayCardRect } from "@/lib/canvas-depth-style";
 import { nodeHasCanvasPosition } from "@/lib/canvas-layout";
+import {
+  flattenCanvasVisibleNodes,
+  maxDescendantLevelsFromContext,
+  type CanvasVisibleNode,
+} from "@/lib/canvas-visible-nodes";
 import { compareCanvasStackOrder } from "@/lib/canvas-stack";
 import { listSchemeFromAppearance } from "@/lib/board-appearance";
 import {
@@ -132,6 +138,11 @@ export function TaskCanvas({
   const canvasViewport = useTaskTreeStore((s) => s.canvasViewport);
   const setCanvasViewport = useTaskTreeStore((s) => s.setCanvasViewport);
   const ensureContextCanvasLayout = useTaskTreeStore((s) => s.ensureContextCanvasLayout);
+  const ensureCanvasVisibleLayout = useTaskTreeStore((s) => s.ensureCanvasVisibleLayout);
+  const canvasDescendantLevels = useTaskTreeStore((s) => s.canvasDescendantLevels);
+  const setCanvasDescendantLevels = useTaskTreeStore((s) => s.setCanvasDescendantLevels);
+  const canvasShowAncestors = useTaskTreeStore((s) => s.canvasShowAncestors);
+  const setCanvasShowAncestors = useTaskTreeStore((s) => s.setCanvasShowAncestors);
   const moveCanvasNode = useTaskTreeStore((s) => s.moveCanvasNode);
   const moveCanvasNodesBy = useTaskTreeStore((s) => s.moveCanvasNodesBy);
   const resizeCanvasNode = useTaskTreeStore((s) => s.resizeCanvasNode);
@@ -221,44 +232,69 @@ export function TaskCanvas({
   );
   const needsCanvasLayout = contextKids.some((n) => !nodeHasCanvasPosition(n));
 
+  const visibleEntries = useMemo((): CanvasVisibleNode[] => {
+    return flattenCanvasVisibleNodes({
+      roots,
+      contextNodeId,
+      descendantLevels: canvasDescendantLevels,
+      showAncestors: canvasShowAncestors,
+      options: {
+        hideCompleted: hideCompletedTasks,
+        completedTag,
+        includeSymbols: true,
+        filterTags,
+        filterExcludeTags,
+        filterColors,
+        filterScheduleKinds,
+        filterCombineMode,
+      },
+    });
+  }, [
+    roots,
+    contextNodeId,
+    canvasDescendantLevels,
+    canvasShowAncestors,
+    hideCompletedTasks,
+    completedTag,
+    filterTags,
+    filterExcludeTags,
+    filterColors,
+    filterScheduleKinds,
+    filterCombineMode,
+  ]);
+
+  const visibleById = useMemo(
+    () => new Map(visibleEntries.map((e) => [e.node.id, e])),
+    [visibleEntries],
+  );
+
+  const canvasMaxDepth = useMemo(
+    () => maxDescendantLevelsFromContext(roots, contextNodeId),
+    [roots, contextNodeId],
+  );
+
+  const needsVisibleLayout = useMemo(
+    () => visibleEntries.some((e) => !nodeHasCanvasPosition(e.node)),
+    [visibleEntries],
+  );
+
   useLayoutEffect(() => {
     if (!needsCanvasLayout) return;
     ensureContextCanvasLayout();
   }, [needsCanvasLayout, contextNodeId, ensureContextCanvasLayout]);
 
-  const filterOpts = useMemo(
-    () => ({
-      filterTags,
-      filterExcludeTags,
-      filterColors,
-      filterScheduleKinds,
-      filterCombineMode,
-    }),
-    [filterTags, filterExcludeTags, filterColors, filterScheduleKinds, filterCombineMode],
-  );
-
-  const filtersActive =
-    filterTags.length > 0 ||
-    filterExcludeTags.length > 0 ||
-    filterColors.length > 0 ||
-    filterScheduleKinds.length > 0;
-
-  const nodes = useMemo(() => {
-    return contextKids.filter((n) => {
-      if (isSymbolNode(n)) return true;
-      if (hideCompletedTasks && isTaskMarkedDone(n, completedTag)) return false;
-      if (!filtersActive) return true;
-      if (isNoteNode(n)) return filterExcludeTags.length === 0;
-      return nodeMatchesBoardFilters(n, filterOpts);
-    });
+  useLayoutEffect(() => {
+    if (needsCanvasLayout) return;
+    if (!needsVisibleLayout) return;
+    ensureCanvasVisibleLayout(visibleEntries);
   }, [
-    contextKids,
-    hideCompletedTasks,
-    completedTag,
-    filtersActive,
-    filterOpts,
-    filterExcludeTags.length,
+    needsCanvasLayout,
+    needsVisibleLayout,
+    visibleEntries,
+    ensureCanvasVisibleLayout,
   ]);
+
+  const nodes = useMemo(() => visibleEntries.map((e) => e.node), [visibleEntries]);
 
   const visibleIds = useMemo(() => new Set(nodes.map((n) => n.id)), [nodes]);
   const visibleRelations = useMemo(
@@ -269,9 +305,9 @@ export function TaskCanvas({
   // Check if a node is in the lasso selection area
   const isNodeInLasso = useCallback(
     (nodeId: string, lassoRect: LassoRect) => {
-      const node = nodes.find((n) => n.id === nodeId);
-      if (!node) return false;
-      const r = taskCardRect(node);
+      const entry = visibleById.get(nodeId);
+      if (!entry) return false;
+      const r = displayCardRect(entry.node, entry.treeDepth);
       const lx = Math.min(lassoRect.x1, lassoRect.x2);
       const ly = Math.min(lassoRect.y1, lassoRect.y2);
       const lw = Math.abs(lassoRect.x2 - lassoRect.x1);
@@ -279,7 +315,7 @@ export function TaskCanvas({
       // Intersection check
       return !(r.x > lx + lw || r.x + r.w < lx || r.y > ly + lh || r.y + r.h < ly);
     },
-    [nodes],
+    [visibleById],
   );
 
   useEffect(() => {
@@ -468,7 +504,7 @@ export function TaskCanvas({
     const { width, height } = el.getBoundingClientRect();
     if (width <= 0 || height <= 0) return false;
     const rects = [
-      ...nodes.map((n) => taskCardRect(n)),
+      ...visibleEntries.map((e) => displayCardRect(e.node, e.treeDepth)),
       ...canvasGroups.map((g) => ({ x: g.x, y: g.y, w: g.width, h: g.height })),
     ];
     const bounds = unionWorldBounds(rects);
@@ -478,7 +514,7 @@ export function TaskCanvas({
     }
     setCanvasViewport(fitViewportToBounds(bounds, width, height));
     return true;
-  }, [nodes, canvasGroups, setCanvasViewport]);
+  }, [visibleEntries, canvasGroups, setCanvasViewport]);
 
   const fittedContextKeyRef = useRef<string | undefined>(undefined);
 
@@ -989,6 +1025,13 @@ export function TaskCanvas({
         }}
         onCancelPlacing={() => setPlacingSymbolType(null)}
         onOpenHelp={() => setHelpOpen(true)}
+        canvasMaxDepth={canvasMaxDepth}
+        canvasDescendantLevels={canvasDescendantLevels}
+        onApplyCanvasDepth={(level) => setCanvasDescendantLevels(level)}
+        onExpandCanvasDepth={() => setCanvasDescendantLevels(null)}
+        canvasShowAncestors={canvasShowAncestors}
+        onToggleCanvasAncestors={() => setCanvasShowAncestors(!canvasShowAncestors)}
+        contextDrilled={Boolean(contextNodeId)}
       />
 
       <div
@@ -1193,8 +1236,16 @@ export function TaskCanvas({
             />
           ))}
 
-          {[...nodes].sort(compareCanvasStackOrder).map((node) =>
-            isSymbolNode(node) ? (
+          <TaskHierarchyConnectors visible={visibleEntries} zIndex={9} />
+
+          {[...visibleEntries]
+            .sort((a, b) => compareCanvasStackOrder(a.node, b.node))
+            .map((entry) => {
+            const node = entry.node;
+            const depthRole = entry.role;
+            const treeDepth = entry.treeDepth;
+            const navigateToNode = () => drillIntoNode(node.id);
+            return isSymbolNode(node) ? (
               <TaskCanvasSymbol
                 key={node.id}
                 node={node}
@@ -1223,14 +1274,20 @@ export function TaskCanvas({
                 key={node.id}
                 node={node}
                 completedTag={completedTag}
-                selected={selectedCanvasNodeId === node.id || selectedCanvasNodeIds.includes(node.id)}
+                selected={
+                  depthRole === "focus" &&
+                  (selectedCanvasNodeId === node.id || selectedCanvasNodeIds.includes(node.id))
+                }
                 connectSource={relationDraftSourceId === node.id}
-                nestTarget={nestHoverId === node.id}
+                nestTarget={depthRole === "focus" && nestHoverId === node.id}
                 zoom={canvasViewport.zoom}
                 requestTitleEdit={pendingTitleEditId === node.id}
                 onTitleEditConsumed={() => setPendingTitleEditId(null)}
                 onSelect={(shiftKey) => handleCardSelect(node.id, shiftKey ?? false)}
                 onDrill={() => drillIntoNode(node.id)}
+                canvasDepthRole={depthRole}
+                treeDepth={treeDepth}
+                onNavigate={navigateToNode}
                 onOpenNote={() => onOpenNoteEditor?.(node.id)}
                 onMove={(x, y, delta) => handleCardMove(node.id, x, y, delta)}
                 onResize={(patch) => queueCanvasGeom({ kind: "resize", nodeId: node.id, patch })}
@@ -1249,8 +1306,8 @@ export function TaskCanvas({
                 }}
                 multiSelected={selectedCanvasNodeIds.includes(node.id) && selectedCanvasNodeIds.length > 1}
               />
-            ),
-          )}
+            );
+          })}
           {/* Nach den Karten, hoher z-index: Linien nicht unter Notizen/Karten verstecken */}
           <TaskConnectors
             nodes={nodes}
@@ -1396,16 +1453,36 @@ export function TaskCanvas({
                         </button>
                       ) : null}
                       {!symbol ? (
-                        <button
-                          type="button"
-                          className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-slate-800 hover:bg-slate-100"
-                          onClick={() => {
-                            drillIntoNode(contextMenu.nodeId!);
-                            setContextMenu(null);
-                          }}
-                        >
-                          → Hinein
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-slate-800 hover:bg-slate-100"
+                            onClick={() => {
+                              const parentId = contextMenu.nodeId!;
+                              const parent = nodes.find((n) => n.id === parentId);
+                              const id = addCardAfter(parentId);
+                              const px = parent?.x ?? 80;
+                              const py = parent?.y ?? 80;
+                              const ph = parent?.height ?? 120;
+                              moveCanvasNode(id, px + 40, py + ph + 28);
+                              setSelectedCanvasNodeId(id);
+                              setPendingTitleEditId(id);
+                              setContextMenu(null);
+                            }}
+                          >
+                            + Unterkarte
+                          </button>
+                          <button
+                            type="button"
+                            className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-slate-800 hover:bg-slate-100"
+                            onClick={() => {
+                              drillIntoNode(contextMenu.nodeId!);
+                              setContextMenu(null);
+                            }}
+                          >
+                            → Hinein
+                          </button>
+                        </>
                       ) : null}
                       <button
                         type="button"

@@ -29,6 +29,8 @@ import {
 import { taskLinkHref } from "@/lib/task-link";
 import { noteAccentClasses, noteAccentCssVars } from "@/lib/note-accent";
 import { isTaskMarkedDone, tagsWithoutCompletedTag } from "@/lib/task-tags";
+import { scaleForTreeDepth } from "@/lib/canvas-depth-style";
+import type { CanvasVisibleRole } from "@/lib/canvas-visible-nodes";
 import { isNoteNode } from "@/lib/tree-node-kind";
 import { useTaskTreeStore } from "@/store/task-tree-store";
 import type { TaskNode } from "@/types/task-node";
@@ -78,6 +80,10 @@ export interface TaskCanvasCardProps {
   zoom: number;
   requestTitleEdit?: boolean;
   onTitleEditConsumed?: () => void;
+  /** `focus` = volle Interaktion; Vorfahren/Nachfahren: kleiner, Klick navigiert. */
+  canvasDepthRole?: CanvasVisibleRole;
+  treeDepth?: number;
+  onNavigate?: () => void;
 }
 
 export function TaskCanvasCard({
@@ -103,8 +109,13 @@ export function TaskCanvasCard({
   zoom,
   requestTitleEdit,
   onTitleEditConsumed,
+  canvasDepthRole = "focus",
+  treeDepth = 0,
+  onNavigate,
 }: TaskCanvasCardProps) {
   const rect = taskCardRect(node);
+  const isFocusLayer = canvasDepthRole === "focus";
+  const displayScale = scaleForTreeDepth(treeDepth);
   const drag = useRef<{
     ox: number;
     oy: number;
@@ -172,7 +183,7 @@ export function TaskCanvasCard({
 
   const hasChildren = node.children.length > 0;
   const linkHref = !note ? taskLinkHref(node.link) : null;
-  const showHandles = selected || hovered;
+  const showHandles = isFocusLayer && (selected || hovered);
 
   const beginEdit = () => {
     onSelect(false);
@@ -282,6 +293,7 @@ export function TaskCanvasCard({
         done ? "opacity-50 saturate-50" : "",
         overdue ? "ring-1 ring-red-400/80" : "",
         dimmed ? "opacity-25" : "",
+        !isFocusLayer ? "cursor-pointer shadow-md shadow-black/10" : "",
       ]
         .filter(Boolean)
         .join(" ")}
@@ -290,8 +302,13 @@ export function TaskCanvasCard({
         top: rect.y,
         width: rect.w,
         height: rect.h,
-        transform: node.rotation ? `rotate(${node.rotation}deg)` : undefined,
-        transformOrigin: "center center",
+        transform: [
+          displayScale < 0.999 ? `scale(${displayScale})` : "",
+          node.rotation ? `rotate(${node.rotation}deg)` : "",
+        ]
+          .filter(Boolean)
+          .join(" ") || undefined,
+        transformOrigin: displayScale < 0.999 ? "top left" : "center center",
         ...(surfaceVars ?? {}),
         zIndex: canvasStackCssZIndex(node, {
           selected: selected || nestTarget,
@@ -305,6 +322,7 @@ export function TaskCanvasCard({
       onPointerDown={(e) => {
         if (e.button !== 0) return;
         e.stopPropagation();
+        if (!isFocusLayer) return;
         if (editing) return;
         onSelect(e.shiftKey);
         (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -318,7 +336,12 @@ export function TaskCanvasCard({
           moved: false,
         };
       }}
-      onClick={(e) => e.stopPropagation()}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (!isFocusLayer && !editing && !connecting) {
+          onNavigate?.();
+        }
+      }}
       onPointerMove={(e) => {
         if (!drag.current) return;
         if (editing) return;
@@ -380,6 +403,10 @@ export function TaskCanvasCard({
       }}
       onDoubleClick={(e) => {
         e.stopPropagation();
+        if (!isFocusLayer) {
+          onNavigate?.();
+          return;
+        }
         if (editing || (e.target as Element | null)?.closest("[data-card-title]")) return;
         if (note) {
           onOpenNote?.();
@@ -600,7 +627,7 @@ export function TaskCanvasCard({
       </div>
 
       {/* Resize handles — E2-style 8 handles (only single-select) */}
-      {selected && !multiSelected && !editing &&
+      {isFocusLayer && selected && !multiSelected && !editing &&
         (Object.keys(CANVAS_RESIZE_HANDLE_CLASSES) as CanvasResizeHandle[]).map((handle) => (
           <button
             key={handle}
@@ -616,7 +643,7 @@ export function TaskCanvasCard({
         ))}
 
       {/* Rotation handle — top-center, E2-style with Shift=15° snap */}
-      {selected && !multiSelected && !editing && (
+      {isFocusLayer && selected && !multiSelected && !editing && (
         <button
           type="button"
           aria-label="Drehen"
