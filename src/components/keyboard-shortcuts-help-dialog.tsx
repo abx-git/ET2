@@ -108,6 +108,7 @@ export function KeyboardShortcutsHelpDialog({ open, onClose }: KeyboardShortcuts
         { keys: "Rechtsklick → Unterkarte", description: "Kind-Karte an der gewählten Karte anlegen" },
         { keys: "Doppelklick (leer)", description: "Neue Karte anlegen" },
         { keys: "Mausrad", description: "Pan · Ctrl/Cmd + Rad = Zoom" },
+        { keys: "Zoom-Leiste unten", description: "− / + und „Zeige alles“ (alle sichtbaren Karten einpassen)" },
         { keys: "Ecken / Kanten", description: "Größe ändern · Drehgriff oben = rotieren" },
         { keys: "Klick auf Pfeil", description: "Pfeil auswählen · Ansatzpunkte an den Karten" },
         { keys: "Ansatzpunkt ziehen", description: "Pfeil-Ende umhängen (auf andere Geschwisterkarte)" },

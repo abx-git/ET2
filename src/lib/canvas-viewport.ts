@@ -24,6 +24,29 @@ export function clampZoom(zoom: number): number {
   return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
 }
 
+/** Zoomt um die Mitte des sichtbaren Canvas-Bereichs (für +/−-Leiste). */
+export function zoomAtViewCenter(
+  viewport: CanvasViewport,
+  delta: number,
+  viewWidth: number,
+  viewHeight: number,
+): CanvasViewport {
+  const oldZoom = viewport.zoom;
+  const newZoom = clampZoom(oldZoom + delta);
+  if (newZoom === oldZoom || viewWidth <= 0 || viewHeight <= 0) return viewport;
+
+  const cx = viewWidth / 2;
+  const cy = viewHeight / 2;
+  const worldX = (cx - viewport.x) / oldZoom;
+  const worldY = (cy - viewport.y) / oldZoom;
+
+  return {
+    x: cx - worldX * newZoom,
+    y: cy - worldY * newZoom,
+    zoom: newZoom,
+  };
+}
+
 export function zoomAtPoint(
   viewport: CanvasViewport,
   delta: number,
