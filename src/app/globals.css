@@ -1074,114 +1074,177 @@ div.mdxeditor-popup-container {
 }
 
 .et2-list-print-article {
-  font-family: Georgia, "Times New Roman", Times, serif;
-  font-size: 11pt;
-  line-height: 1.45;
-  color: #0f172a;
+  font-family:
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    Arial,
+    sans-serif;
+  font-size: 10.5pt;
+  line-height: 1.55;
+  color: #18181b;
+  letter-spacing: -0.01em;
+  max-width: 72rem;
 }
 
-.et2-list-print-eyebrow {
-  margin: 0 0 0.35rem;
-  font-family: system-ui, sans-serif;
-  font-size: 8pt;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: #64748b;
+.et2-list-print-header {
+  margin-bottom: 1.35rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid #e4e4e7;
 }
 
 .et2-list-print-title {
-  margin: 0 0 0.25rem;
-  font-size: 18pt;
-  font-weight: 700;
-  line-height: 1.2;
+  margin: 0;
+  font-size: 16pt;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  color: #09090b;
 }
 
-.et2-list-print-breadcrumb,
-.et2-list-print-meta {
-  margin: 0.15rem 0 0;
-  font-family: system-ui, sans-serif;
+.et2-list-print-breadcrumb {
+  margin: 0.4rem 0 0;
   font-size: 9pt;
-  color: #475569;
+  font-weight: 500;
+  color: #71717a;
+}
+
+.et2-list-print-context {
+  margin-top: 0.65rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+  background: #fafafa;
+  border: 1px solid #f4f4f5;
+}
+
+.et2-list-print-meta {
+  margin: 0;
+  font-size: 8.25pt;
+  line-height: 1.45;
+  color: #52525b;
+}
+
+.et2-list-print-meta + .et2-list-print-meta {
+  margin-top: 0.2rem;
 }
 
 .et2-list-print-selected {
   font-weight: 600;
-  color: #1e293b;
+  color: #3f3f46;
 }
 
 .et2-list-print-rows {
-  margin: 1.1rem 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .et2-list-print-row {
+  --et2-print-depth: 0;
   margin: 0;
-  padding: 0.45rem 0 0.5rem;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 0.55rem 0 0.6rem calc(0.15rem + var(--et2-print-depth) * 0.95rem);
+  border-bottom: 1px solid #f4f4f5;
   break-inside: avoid;
   page-break-inside: avoid;
 }
 
+.et2-list-print-row[data-depth]:not([data-depth="0"]) {
+  border-left: 1px solid #e4e4e7;
+  margin-left: calc(var(--et2-print-depth) * 0.95rem);
+  padding-left: 0.65rem;
+}
+
 .et2-list-print-row-selected {
-  border-left: 3px solid #2563eb;
-  padding-left: calc(0.35rem - 3px);
-  background: #f8fafc;
+  margin-left: calc(var(--et2-print-depth) * 0.95rem - 2px);
+  padding-left: calc(0.65rem + 2px);
+  background: #fafafa;
+  box-shadow: inset 2px 0 0 #18181b;
+}
+
+.et2-list-print-row-selected[data-depth="0"] {
+  margin-left: 0;
+  padding-left: calc(0.15rem + 2px);
 }
 
 .et2-list-print-row-done .et2-list-print-row-title {
-  color: #64748b;
+  color: #a1a1aa;
   text-decoration: line-through;
-}
-
-.et2-list-print-row-note .et2-list-print-row-title {
-  font-style: italic;
+  text-decoration-color: #d4d4d8;
 }
 
 .et2-list-print-row-title {
   margin: 0;
-  font-size: 12pt;
+  font-size: 11pt;
   font-weight: 600;
-  line-height: 1.3;
+  line-height: 1.35;
+  color: #18181b;
+}
+
+.et2-list-print-row-kind {
+  display: inline-block;
+  margin-right: 0.45rem;
+  padding: 0.05rem 0.35rem;
+  border-radius: 4px;
+  font-size: 7pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 0.05em;
+  color: #52525b;
+  background: #f4f4f5;
 }
 
 .et2-list-print-row-meta {
-  margin: 0.2rem 0 0;
-  font-family: system-ui, sans-serif;
-  font-size: 8.5pt;
-  color: #64748b;
+  margin: 0.25rem 0 0;
+  font-size: 8.25pt;
+  line-height: 1.4;
+  color: #71717a;
+  font-variant-numeric: tabular-nums;
 }
 
 .et2-list-print-row-body {
-  margin-top: 0.35rem;
-  font-size: 10pt;
-  color: #334155;
+  margin-top: 0.4rem;
+  font-size: 9.5pt;
+  line-height: 1.5;
+  color: #3f3f46;
 }
 
 .et2-list-print-row-body .note-mdx-content {
   font-size: inherit;
 }
 
+.et2-list-print-row-body .note-mdx-content p {
+  margin: 0.35em 0;
+}
+
 .et2-list-print-empty {
-  margin: 1.5rem 0 0;
-  font-style: italic;
-  color: #64748b;
+  margin: 1.25rem 0 0;
+  font-size: 10pt;
+  color: #a1a1aa;
 }
 
 .et2-list-print-footer {
-  display: flex;
-  justify-content: space-between;
-  margin-top: 1.5rem;
-  padding-top: 0.5rem;
-  border-top: 1px solid #cbd5e1;
-  font-family: system-ui, sans-serif;
+  margin-top: 1.75rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid #e4e4e7;
   font-size: 8pt;
-  color: #94a3b8;
+  font-weight: 500;
+  color: #a1a1aa;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 @media print {
-  .et2-list-print-row-selected {
+  body[data-et2-print-surface="list"] .et2-list-print-article {
+    padding: 0;
+  }
+
+  .et2-list-print-row-selected,
+  .et2-list-print-context,
+  .et2-list-print-row-kind {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }

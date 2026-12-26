@@ -26,13 +26,17 @@ export function ListPrintDocument({ snapshot }: ListPrintDocumentProps) {
         <header className="et2-list-print-header">
           <h1 className="et2-list-print-title">{snapshot.contextTitle}</h1>
           <p className="et2-list-print-breadcrumb">{snapshot.breadcrumb}</p>
-          {snapshot.filterLines.map((line) => (
-            <p key={line} className="et2-list-print-meta">
-              {line}
-            </p>
-          ))}
-          {snapshot.selectedLabel ? (
-            <p className="et2-list-print-meta et2-list-print-selected">{snapshot.selectedLabel}</p>
+          {snapshot.filterLines.length > 0 || snapshot.selectedLabel ? (
+            <div className="et2-list-print-context">
+              {snapshot.filterLines.map((line) => (
+                <p key={line} className="et2-list-print-meta">
+                  {line}
+                </p>
+              ))}
+              {snapshot.selectedLabel ? (
+                <p className="et2-list-print-meta et2-list-print-selected">{snapshot.selectedLabel}</p>
+              ) : null}
+            </div>
           ) : null}
         </header>
 
@@ -55,9 +59,13 @@ export function ListPrintDocument({ snapshot }: ListPrintDocumentProps) {
                     done ? "et2-list-print-row-done" : "",
                     isNote ? "et2-list-print-row-note" : "",
                   ].join(" ")}
-                  style={{ paddingLeft: `${depth * 1.1 + 0.35}rem` }}
+                  data-depth={depth}
+                  style={{ ["--et2-print-depth" as string]: String(depth) }}
                 >
-                  <h2 className="et2-list-print-row-title">{title}</h2>
+                  <h2 className="et2-list-print-row-title">
+                    {isNote ? <span className="et2-list-print-row-kind">Notiz</span> : null}
+                    {title}
+                  </h2>
                   {meta ? <p className="et2-list-print-row-meta">{meta}</p> : null}
                   {body ? (
                     <div className="et2-list-print-row-body">
