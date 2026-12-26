@@ -199,6 +199,7 @@ export function KeyboardShortcutsHelpDialog({ open, onClose }: KeyboardShortcuts
         { keys: "→", description: "In fokussierte Karte mit Unterebene hinein" },
         { keys: "← / Esc", description: "Eine Ebene höher (Esc beendet zuerst Vollbild)" },
         { keys: "F", description: "Vollbild ein-/ausschalten" },
+        { keys: `${mod} + P`, description: "Folie drucken (auch über „Drucken“)" },
       ],
     },
     {

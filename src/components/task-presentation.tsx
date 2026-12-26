@@ -1,6 +1,9 @@
 "use client";
 
+import { Printer } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import { printBoardView } from "@/lib/print-board";
 
 import { NoteMarkdownContent } from "@/components/note-markdown-content";
 import { contextChildren, contextPathNodes } from "@/lib/board-context";
@@ -35,7 +38,7 @@ function PresentationCardBlock({
       tabIndex={-1}
       onClick={onFocus}
       className={[
-        "scroll-mt-6 rounded-xl px-5 py-4 outline-none transition",
+        "et2-presentation-item scroll-mt-6 rounded-xl px-5 py-4 outline-none transition",
         focused
           ? "bg-sky-50/90 ring-2 ring-sky-400/70 ring-offset-2 ring-offset-white"
           : "hover:bg-slate-50/80",
@@ -46,7 +49,7 @@ function PresentationCardBlock({
           {title}
         </h2>
         {hasChildren ? (
-          <span className="shrink-0 text-[11px] font-medium uppercase tracking-wide text-slate-400">
+          <span className="et2-print-hide shrink-0 text-[11px] font-medium uppercase tracking-wide text-slate-400">
             → Unterebene
           </span>
         ) : null}
@@ -76,7 +79,7 @@ function PresentationNoteBlock({
       tabIndex={-1}
       onClick={onFocus}
       className={[
-        "scroll-mt-6 rounded-xl px-5 py-4 outline-none transition",
+        "et2-presentation-item scroll-mt-6 rounded-xl px-5 py-4 outline-none transition",
         focused
           ? "bg-amber-50/90 ring-2 ring-amber-400/70 ring-offset-2 ring-offset-white"
           : "hover:bg-amber-50/40",
@@ -213,6 +216,23 @@ export function TaskPresentation() {
     }
   }, [fullscreen, enterFullscreen, exitFullscreen]);
 
+  const breadcrumbLabel = useMemo(
+    () =>
+      breadcrumb.length === 0
+        ? "Wurzel"
+        : breadcrumb.map((n) => nodeDisplayTitle(n)).join(" › "),
+    [breadcrumb],
+  );
+
+  const formatPrintStamp = useCallback(() => {
+    return new Intl.DateTimeFormat("de-DE", {
+      dateStyle: "medium",
+      timeStyle: "short",
+    }).format(new Date());
+  }, []);
+
+  const [printedAt, setPrintedAt] = useState(formatPrintStamp);
+
   useEffect(() => {
     const onFsChange = () => {
       if (!document.fullscreenElement) setFullscreen(false);
@@ -220,6 +240,20 @@ export function TaskPresentation() {
     document.addEventListener("fullscreenchange", onFsChange);
     return () => document.removeEventListener("fullscreenchange", onFsChange);
   }, []);
+
+  useEffect(() => {
+    const onBeforePrint = () => {
+      setPrintedAt(formatPrintStamp());
+      if (document.fullscreenElement) {
+        void document.exitFullscreen().catch(() => {
+          /* ignore */
+        });
+      }
+      setFullscreen(false);
+    };
+    window.addEventListener("beforeprint", onBeforePrint);
+    return () => window.removeEventListener("beforeprint", onBeforePrint);
+  }, [formatPrintStamp]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -297,6 +331,8 @@ export function TaskPresentation() {
   return (
     <div
       ref={shellRef}
+      data-et2-presentation
+      data-et2-print-surface="presentation"
       className={[
         "flex min-h-0 flex-1 flex-col bg-[var(--canvas)]",
         fullscreen
@@ -305,7 +341,10 @@ export function TaskPresentation() {
       ].join(" ")}
     >
       {chrome ? (
-        <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[var(--border)] bg-[var(--panel-solid)] px-3 py-2">
+        <div
+          data-et2-presentation-chrome
+          className="flex shrink-0 flex-wrap items-center gap-2 border-b border-[var(--border)] bg-[var(--panel-solid)] px-3 py-2"
+        >
           <nav className="flex min-w-0 flex-1 flex-wrap items-center gap-1 text-xs text-slate-600" aria-label="Pfad">
             <button
               type="button"
@@ -344,6 +383,15 @@ export function TaskPresentation() {
           >
             Vollbild
           </button>
+          <button
+            type="button"
+            className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium text-slate-700 hover:bg-slate-50"
+            onClick={() => printBoardView("presentation")}
+            title="Aktuelle Folie drucken (Strg/Cmd+P)"
+          >
+            <Printer className="h-3.5 w-3.5" aria-hidden />
+            Drucken
+          </button>
         </div>
       ) : (
         <div className="pointer-events-none absolute right-4 top-3 z-10 rounded-md bg-slate-900/70 px-2.5 py-1 text-[10px] text-white/90">
@@ -357,6 +405,7 @@ export function TaskPresentation() {
             <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-slate-400">
               Präsentation
             </p>
+            <p className="et2-print-only mt-1 text-xs text-slate-500">{breadcrumbLabel}</p>
             <h1 className="mt-2 text-3xl font-semibold tracking-tight text-slate-900 sm:text-4xl">
               {pageTitle}
             </h1>
@@ -387,6 +436,10 @@ export function TaskPresentation() {
               )}
             </div>
           )}
+          <footer className="et2-print-only et2-presentation-print-footer">
+            <span>ET2</span>
+            <span>{printedAt}</span>
+          </footer>
         </article>
       </div>
     </div>
