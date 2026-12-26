@@ -1033,25 +1033,30 @@ div.mdxeditor-popup-container {
     display: none !important;
   }
 
-  /* —— Listenansicht (dediziertes Print-Dokument) —— */
-  .et2-app:has([data-et2-print-surface="list"]) .et2-shell-bar,
-  .et2-app:has([data-et2-print-surface="list"]) .et2-status-bar,
-  .et2-app:has([data-et2-print-surface="list"]) [data-et2-outline-rail],
-  .et2-app:has([data-et2-print-surface="list"]) [data-et2-list-workspace],
-  .et2-app:has([data-et2-print-surface="list"]) [data-et2-canvas-shell] {
-    display: none !important;
+  /* —— Listenansicht: nur das Print-Dokument (Attribut auf body) —— */
+  body[data-et2-print-surface="list"] * {
+    visibility: hidden;
   }
 
-  .et2-app:has([data-et2-print-surface="list"]) .et2-list-print-root {
+  body[data-et2-print-surface="list"] .et2-list-print-root,
+  body[data-et2-print-surface="list"] .et2-list-print-root * {
+    visibility: visible;
+  }
+
+  body[data-et2-print-surface="list"] .et2-list-print-root {
     display: block !important;
-    position: static !important;
-    left: auto !important;
-    top: auto !important;
-    width: auto !important;
+    position: absolute !important;
+    left: 0 !important;
+    top: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
     overflow: visible !important;
     clip: auto !important;
     clip-path: none !important;
+    white-space: normal !important;
+    pointer-events: none;
   }
 }
 

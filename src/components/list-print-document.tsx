@@ -24,10 +24,8 @@ export function ListPrintDocument({ snapshot }: ListPrintDocumentProps) {
     >
       <article className="et2-list-print-article">
         <header className="et2-list-print-header">
-          <p className="et2-list-print-eyebrow">ET2 · Listenansicht</p>
           <h1 className="et2-list-print-title">{snapshot.contextTitle}</h1>
           <p className="et2-list-print-breadcrumb">{snapshot.breadcrumb}</p>
-          <p className="et2-list-print-meta">{snapshot.interactionLabel}</p>
           {snapshot.filterLines.map((line) => (
             <p key={line} className="et2-list-print-meta">
               {line}
@@ -73,7 +71,6 @@ export function ListPrintDocument({ snapshot }: ListPrintDocumentProps) {
         )}
 
         <footer className="et2-list-print-footer">
-          <span>ET2</span>
           <span>{snapshot.printedAt}</span>
         </footer>
       </article>

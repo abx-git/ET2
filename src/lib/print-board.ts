@@ -1,6 +1,6 @@
 /**
  * Drucken des sichtbaren Board-Ausschnitts (Canvas oder Liste).
- * Styles: `globals.css` @media print + `:has([data-et2-print-surface=…])`.
+ * Styles: `globals.css` @media print; Liste setzt `data-et2-print-surface` auf `body`.
  */
 
 const BODY_ATTR = "data-et2-print-surface";
