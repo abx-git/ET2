@@ -16,6 +16,16 @@ export interface ListPrintDocumentProps {
 export function ListPrintDocument({ snapshot }: ListPrintDocumentProps) {
   if (!snapshot) return null;
 
+  const showBreadcrumb =
+    snapshot.breadcrumb !== snapshot.contextTitle && snapshot.breadcrumb !== "Wurzel";
+  const contextLine = [
+    ...snapshot.filterLines,
+    snapshot.selectedLabel ?? "",
+  ]
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .join(" · ");
+
   return (
     <div
       className="et2-list-print-root"
@@ -24,24 +34,24 @@ export function ListPrintDocument({ snapshot }: ListPrintDocumentProps) {
     >
       <article className="et2-list-print-article">
         <header className="et2-list-print-header">
-          <h1 className="et2-list-print-title">{snapshot.contextTitle}</h1>
-          <p className="et2-list-print-breadcrumb">{snapshot.breadcrumb}</p>
-          {snapshot.filterLines.length > 0 || snapshot.selectedLabel ? (
-            <div className="et2-list-print-context">
-              {snapshot.filterLines.map((line) => (
-                <p key={line} className="et2-list-print-meta">
-                  {line}
-                </p>
-              ))}
-              {snapshot.selectedLabel ? (
-                <p className="et2-list-print-meta et2-list-print-selected">{snapshot.selectedLabel}</p>
-              ) : null}
-            </div>
+          <h1 className="et2-list-print-title">
+            {snapshot.contextTitle}
+            {showBreadcrumb ? (
+              <span className="et2-list-print-title-crumb"> · {snapshot.breadcrumb}</span>
+            ) : null}
+          </h1>
+          {contextLine ? (
+            <p className="et2-list-print-context-line">{contextLine}</p>
+          ) : null}
+          {snapshot.rows.length > 0 ? (
+            <p className="et2-list-print-check-legend">
+              Leere Kästchen zum Abhaken beim Abarbeiten.
+            </p>
           ) : null}
         </header>
 
         {snapshot.rows.length === 0 ? (
-          <p className="et2-list-print-empty">Keine sichtbaren Einträge mit den aktuellen Filtern.</p>
+          <p className="et2-list-print-empty">Keine sichtbaren Einträge.</p>
         ) : (
           <ol className="et2-list-print-rows">
             {snapshot.rows.map(({ node, depth, selected }) => {
@@ -62,11 +72,23 @@ export function ListPrintDocument({ snapshot }: ListPrintDocumentProps) {
                   data-depth={depth}
                   style={{ ["--et2-print-depth" as string]: String(depth) }}
                 >
-                  <h2 className="et2-list-print-row-title">
-                    {isNote ? <span className="et2-list-print-row-kind">Notiz</span> : null}
-                    {title}
-                  </h2>
-                  {meta ? <p className="et2-list-print-row-meta">{meta}</p> : null}
+                  <div className="et2-list-print-row-head">
+                    <span
+                      className={[
+                        "et2-list-print-check",
+                        done ? "et2-list-print-check-done" : "",
+                        isNote ? "et2-list-print-check-note" : "",
+                      ].join(" ")}
+                      aria-hidden
+                    />
+                    <h2 className="et2-list-print-row-title">
+                      {isNote ? <span className="et2-list-print-row-kind">N</span> : null}
+                      <span className="et2-list-print-row-title-text">{title}</span>
+                      {meta ? (
+                        <span className="et2-list-print-row-meta-inline"> · {meta}</span>
+                      ) : null}
+                    </h2>
+                  </div>
                   {body ? (
                     <div className="et2-list-print-row-body">
                       <NoteMarkdownContent

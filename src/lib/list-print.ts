@@ -42,18 +42,15 @@ export function summarizeBoardFiltersForPrint(opts: {
 }): string[] {
   const lines: string[] = [];
   if (opts.hideCompletedTasks) {
-    lines.push("Erledigte Karten sind ausgeblendet");
+    lines.push("ohne Erledigte");
   }
-  const combine =
-    opts.filterCombineMode === "or"
-      ? "mindestens eines der Kriterien"
-      : "alle Kriterien";
+  const combine = opts.filterCombineMode === "or" ? "ODER" : "UND";
   const facets: string[] = [];
   if (opts.filterTags.length) {
     facets.push(`Tags: ${opts.filterTags.join(", ")}`);
   }
   if (opts.filterExcludeTags.length) {
-    facets.push(`ohne Tags: ${opts.filterExcludeTags.join(", ")}`);
+    facets.push(`¬Tags: ${opts.filterExcludeTags.join(", ")}`);
   }
   if (opts.filterColors.length) {
     const labels = opts.filterColors.map(
@@ -67,7 +64,7 @@ export function summarizeBoardFiltersForPrint(opts: {
     );
   }
   if (facets.length) {
-    lines.push(`Filter (${combine}): ${facets.join(" · ")}`);
+    lines.push(`Filter ${combine}: ${facets.join(" · ")}`);
   }
   return lines;
 }
@@ -135,7 +132,7 @@ export function buildListPrintSnapshot(input: {
       : "Listenansicht · Navigieren (Karten der aktuellen Ebene)";
 
   const selectedLabel = focusId
-    ? `Auswahl: ${nodeDisplayTitle(entries.find((e) => e.node.id === focusId)!.node)}`
+    ? `Fokus: ${nodeDisplayTitle(entries.find((e) => e.node.id === focusId)!.node)}`
     : null;
 
   return {
@@ -178,11 +175,11 @@ export function listPrintRowMetaLine(
       parts.push(`fällig ${formatDueHint(node.dueDate)}`);
     }
     if (v.reminderDate && node.reminderDate) {
-      parts.push(`Erinnerung ${formatDueHint(node.reminderDate)}`);
+      parts.push(`Rem. ${formatDueHint(node.reminderDate)}`);
     }
     if (v.effort && effortOnTasksEnabled && node.effort > 0) {
       const eff = formatEffortValue(node.effort, getEffortUnit(node));
-      if (eff) parts.push(`Aufwand ${eff}`);
+      if (eff) parts.push(eff);
     }
     if (v.tags && node.tags.length > 0) {
       parts.push(node.tags.join(", "));

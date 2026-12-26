@@ -63,7 +63,7 @@ describe("summarizeBoardFiltersForPrint", () => {
       filterScheduleKinds: [],
       filterCombineMode: "and",
     });
-    expect(lines.some((l) => l.includes("Erledigte"))).toBe(true);
+    expect(lines.some((l) => l.includes("ohne Erledigte"))).toBe(true);
     expect(lines.some((l) => l.includes("arbeit"))).toBe(true);
   });
 });
@@ -98,6 +98,7 @@ describe("buildListPrintSnapshot", () => {
     });
     const beta = snap.rows.find((r) => r.node.id === "b");
     expect(beta?.selected).toBe(true);
+    expect(snap.selectedLabel).toContain("Fokus:");
     expect(snap.selectedLabel).toContain("Beta");
   });
 });
