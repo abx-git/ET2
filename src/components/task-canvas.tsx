@@ -1027,7 +1027,7 @@ export function TaskCanvas({
           void exportVisibleViewportPdf();
         }}
         onExportPrint={() => {
-          printBoardView("canvas");
+          printBoardView();
         }}
         onExportPng={() => {
           void exportVisibleViewportImage("png");

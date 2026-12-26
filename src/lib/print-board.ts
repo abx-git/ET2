@@ -1,17 +1,15 @@
 /**
- * Drucken der aktuellen Board-Ansicht (Präsentation / Canvas).
- * Styles: `globals.css` @media print + `:has([data-et2-print-surface])`.
+ * Drucken des sichtbaren Canvas-Ausschnitts.
+ * Styles: `globals.css` @media print + `:has([data-et2-print-surface="canvas"])`.
  */
-
-export type PrintBoardSurface = "presentation" | "canvas";
 
 const BODY_ATTR = "data-et2-print-surface";
 
-/** Setzt Print-Surface auf `body` bis nach `afterprint` (für Canvas-Zusatzlogik). */
-export function printBoardView(surface: PrintBoardSurface): void {
+/** Setzt Print-Surface auf `body` bis nach `afterprint`. */
+export function printBoardView(): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
-  document.body.setAttribute(BODY_ATTR, surface);
+  document.body.setAttribute(BODY_ATTR, "canvas");
   const cleanup = () => {
     document.body.removeAttribute(BODY_ATTR);
     window.removeEventListener("afterprint", cleanup);

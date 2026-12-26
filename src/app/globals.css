@@ -980,11 +980,6 @@ div.mdxeditor-popup-container {
   flex-shrink: 0;
 }
 
-/* Nur auf dem Papier sichtbar (Präsentation / Druck) */
-.et2-print-only {
-  display: none;
-}
-
 @media print {
   @page {
     margin: 16mm 14mm 18mm;
@@ -1005,95 +1000,6 @@ div.mdxeditor-popup-container {
     height: auto !important;
     min-height: 0 !important;
     overflow: visible !important;
-  }
-
-  /* —— Präsentation (aktueller Plan auf einer Ebene) —— */
-  .et2-app:has([data-et2-print-surface="presentation"]) .et2-shell-bar,
-  .et2-app:has([data-et2-print-surface="presentation"]) .et2-status-bar,
-  .et2-app:has([data-et2-print-surface="presentation"]) [data-et2-outline-rail],
-  .et2-app:has([data-et2-print-surface="presentation"]) [data-et2-presentation-chrome],
-  .et2-app:has([data-et2-print-surface="presentation"]) .et2-print-hide {
-    display: none !important;
-  }
-
-  .et2-app:has([data-et2-print-surface="presentation"]) [data-et2-workspace-row],
-  .et2-app:has([data-et2-print-surface="presentation"]) [data-et2-list-workspace],
-  .et2-app:has([data-et2-print-surface="presentation"]) [data-et2-presentation] {
-    display: block !important;
-    flex: none !important;
-    width: auto !important;
-    min-width: 0 !important;
-    max-width: none !important;
-    height: auto !important;
-    min-height: 0 !important;
-    overflow: visible !important;
-    border: none !important;
-    background: #fff !important;
-  }
-
-  .et2-app:has([data-et2-print-surface="presentation"]) [data-et2-presentation] > div:last-child {
-    overflow: visible !important;
-    height: auto !important;
-  }
-
-  .et2-app:has([data-et2-print-surface="presentation"]) [data-et2-presentation] article {
-    max-width: none !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
-
-  .et2-app:has([data-et2-print-surface="presentation"]) .et2-print-only {
-    display: block !important;
-  }
-
-  .et2-app:has([data-et2-print-surface="presentation"]) .et2-presentation-print-footer {
-    display: flex !important;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-top: 2rem;
-    padding-top: 0.75rem;
-    border-top: 1px solid #cbd5e1;
-    font-size: 9pt;
-    color: #64748b;
-  }
-
-  .et2-app:has([data-et2-print-surface="presentation"]) .et2-presentation-item {
-    break-inside: avoid;
-    page-break-inside: avoid;
-    margin-bottom: 1.25rem;
-    padding: 0.85rem 0 !important;
-    border-bottom: 1px solid #e2e8f0;
-    border-radius: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
-  }
-
-  .et2-app:has([data-et2-print-surface="presentation"]) .et2-presentation-item * {
-    box-shadow: none !important;
-  }
-
-  .et2-app:has([data-et2-print-surface="presentation"]) .et2-presentation-item .ring-2,
-  .et2-app:has([data-et2-print-surface="presentation"]) .et2-presentation-item [class*="ring-"] {
-    --tw-ring-shadow: 0 0 #0000 !important;
-    box-shadow: none !important;
-    outline: none !important;
-  }
-
-  .et2-app:has([data-et2-print-surface="presentation"]) header h1 {
-    font-size: 22pt !important;
-    line-height: 1.2 !important;
-    color: #0f172a !important;
-  }
-
-  .et2-app:has([data-et2-print-surface="presentation"]) .note-markdown a {
-    color: #0f172a !important;
-    text-decoration: underline;
-  }
-
-  .et2-app:has([data-et2-print-surface="presentation"]) .note-markdown pre,
-  .et2-app:has([data-et2-print-surface="presentation"]) .note-markdown code {
-    border: 1px solid #e2e8f0;
-    background: #f8fafc !important;
   }
 
   /* —— Canvas (sichtbarer Ausschnitt) —— */

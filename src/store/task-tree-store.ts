@@ -145,7 +145,7 @@ export type BoardHistorySlice = {
   canvasGroups: Record<string, CanvasGroup[]>;
 };
 
-export type BoardViewMode = "list" | "canvas" | "presentation";
+export type BoardViewMode = "list" | "canvas";
 
 export type BoardImportReplacePayload = {
   roots: TaskNode[];

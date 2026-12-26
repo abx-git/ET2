@@ -139,7 +139,7 @@ export function KeyboardShortcutsHelpDialog({ open, onClose }: KeyboardShortcuts
     },
     {
       title: "Light-Modus",
-      hint: "Nur die Baumstruktur — Seitenpanels, Liste, Canvas und Präsentation sind ausgeblendet.",
+      hint: "Nur die Baumstruktur — Seitenpanels, Liste und Canvas sind ausgeblendet.",
       items: [
         { keys: `${mod} + Shift + L`, description: "Light-Modus ein-/ausschalten" },
         { keys: "?", description: "Diese Hilfe öffnen" },
@@ -189,17 +189,6 @@ export function KeyboardShortcutsHelpDialog({ open, onClose }: KeyboardShortcuts
         { keys: `${mod} + Enter`, description: "Unterkarte anlegen (Tab wechselt das Panel)" },
         { keys: `${mod} + Shift + Enter`, description: "Unternotiz anlegen" },
         { keys: "↑ ↓", description: "Nur im aktiven Panel (Quelle) navigieren" },
-      ],
-    },
-    {
-      title: "Präsentation",
-      hint: "Ansicht „Präsentation“ — alle Einträge der aktuellen Ebene auf einer Folie.",
-      items: [
-        { keys: "↑ ↓", description: "Fokus zwischen Karten und Notizen auf der Folie" },
-        { keys: "→", description: "In fokussierte Karte mit Unterebene hinein" },
-        { keys: "← / Esc", description: "Eine Ebene höher (Esc beendet zuerst Vollbild)" },
-        { keys: "F", description: "Vollbild ein-/ausschalten" },
-        { keys: `${mod} + P`, description: "Folie drucken (auch über „Drucken“)" },
       ],
     },
     {
@@ -264,7 +253,7 @@ export function KeyboardShortcutsHelpDialog({ open, onClose }: KeyboardShortcuts
             Bedienung
           </h2>
           <p className="mt-1 text-xs text-slate-500">
-            Maus- und Tastaturbedienung für Canvas, Liste, Präsentation und Light-Modus.
+            Maus- und Tastaturbedienung für Canvas, Liste und Light-Modus.
           </p>
         </div>
 
