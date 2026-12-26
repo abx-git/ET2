@@ -69,7 +69,10 @@ export function ListPrintDocument({ snapshot }: ListPrintDocumentProps) {
                   {meta ? <p className="et2-list-print-row-meta">{meta}</p> : null}
                   {body ? (
                     <div className="et2-list-print-row-body">
-                      <NoteMarkdownContent markdown={body} compact />
+                      <NoteMarkdownContent
+                        markdown={body}
+                        className="et2-list-print-markdown note-mdx-content"
+                      />
                     </div>
                   ) : null}
                 </li>
