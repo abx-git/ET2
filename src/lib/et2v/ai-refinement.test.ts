@@ -32,6 +32,7 @@ describe("buildEt2vAiRefinementPackage", () => {
     expect(pack).toContain("ET2 AI refinement");
     expect(pack).toContain("## data");
     expect(pack).toContain(ET2V_AI_REFINEMENT_PROMPT.slice(0, 40));
+    expect(pack).toContain("fenced markdown code block");
     const decoded = decodeEt2vText(pack!.match(/```et2v\n([\s\S]*?)\n```/)?.[1] ?? "");
     expect(decoded?.scope).toBe("subtree");
     expect(decoded?.subtreeRoot?.title).toBe("Root");

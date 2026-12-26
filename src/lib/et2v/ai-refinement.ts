@@ -21,6 +21,7 @@ You receive one **existing task branch**: the selected card and **all descendant
 - Keep canvas **x/y/width/height** when possible; adjust layout if the structure changes substantially.
 - Keep **relations** (\`r\` rows) only between **siblings** under the same parent inside this branch.
 - Output **only** the refined branch as ET2V with \`@scope subtree\` (or a package with \`## data\` containing that ET2V).
+- Wrap that output in a **single fenced code block** (\`\`\`et2v … \`\`\`) so it is easy to copy from the chat.
 
 The user pastes your result back via **Apply AI refinement** on the same card. The branch will be **replaced** by your subtree root.
 `;

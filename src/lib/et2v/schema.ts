@@ -77,4 +77,7 @@ untyped, precedes, requires, blocks, informs, assigns, supports
 ## Output
 Return only the \`## data\` fence when asked for data alone; otherwise use package sections \`## prompt\`, \`## schema\`, \`## data\`.
 Paste into ET2: Daten → ET2V or Canvas → Export → ET2V einfügen.
+
+## Response formatting
+Always deliver your **entire** reply payload inside **one fenced markdown code block** (triple backticks), e.g. \`\`\`et2v … \`\`\` or \`\`\` … \`\`\`, so the user can copy all ET2V lines in one action from the chat UI. Do not split ET2V across plain text and code; do not omit the fence.
 `;
