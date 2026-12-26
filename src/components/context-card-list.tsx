@@ -40,6 +40,8 @@ type CardBranchSharedProps = {
   onTitleEditStart: (nodeId: string) => void;
   onTitleEditCancel: (nodeId: string) => void;
   onRequestExport?: (nodeId: string) => void;
+  onRequestAiRefinementExport?: (nodeId: string) => void;
+  onRequestAiRefinementApply?: (nodeId: string) => void;
   onRequestInsertTemplate?: (nodeId: string) => void;
   onRequestConvertToNote?: (nodeId: string) => void;
   onRequestDelete?: (nodeId: string) => void;
@@ -76,6 +78,8 @@ function TreeEntryRow({
     onTitleEditStart,
     onTitleEditCancel,
     onRequestExport,
+    onRequestAiRefinementExport,
+    onRequestAiRefinementApply,
     onRequestInsertTemplate,
     onRequestConvertToNote,
     onRequestDelete,
@@ -98,6 +102,12 @@ function TreeEntryRow({
     onAddChild: () => onAddChild(node.id),
     onOpenDetails: () => onOpenDetails(node.id),
     onRequestExport: onRequestExport ? () => onRequestExport(node.id) : undefined,
+    onRequestAiRefinementExport: onRequestAiRefinementExport
+      ? () => onRequestAiRefinementExport(node.id)
+      : undefined,
+    onRequestAiRefinementApply: onRequestAiRefinementApply
+      ? () => onRequestAiRefinementApply(node.id)
+      : undefined,
     onRequestInsertTemplate: onRequestInsertTemplate
       ? () => onRequestInsertTemplate(node.id)
       : undefined,
@@ -233,6 +243,8 @@ export interface ContextCardListProps {
   onTitleEditStart: (nodeId: string) => void;
   onTitleEditCancel: (nodeId: string) => void;
   onRequestExport?: (nodeId: string) => void;
+  onRequestAiRefinementExport?: (nodeId: string) => void;
+  onRequestAiRefinementApply?: (nodeId: string) => void;
   onRequestInsertTemplate?: (nodeId: string) => void;
   onRequestConvertToNote?: (nodeId: string) => void;
   onRequestDelete?: (nodeId: string) => void;
@@ -266,6 +278,8 @@ export function ContextCardList({
   onTitleEditStart,
   onTitleEditCancel,
   onRequestExport,
+  onRequestAiRefinementExport,
+  onRequestAiRefinementApply,
   onRequestInsertTemplate,
   onRequestConvertToNote,
   onRequestDelete,
@@ -304,6 +318,8 @@ export function ContextCardList({
     onTitleEditStart,
     onTitleEditCancel,
     onRequestExport,
+    onRequestAiRefinementExport,
+    onRequestAiRefinementApply,
     onRequestInsertTemplate,
     onRequestConvertToNote,
     onRequestDelete,

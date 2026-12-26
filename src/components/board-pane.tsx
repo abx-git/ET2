@@ -46,6 +46,8 @@ export interface BoardPaneProps {
   onTitleEditStart: (nodeId: string) => void;
   onTitleEditCancel: (nodeId: string) => void;
   onRequestExport?: (nodeId: string) => void;
+  onRequestAiRefinementExport?: (nodeId: string) => void;
+  onRequestAiRefinementApply?: (nodeId: string) => void;
   onRequestInsertTemplate?: (nodeId: string) => void;
   onRequestConvertToNote?: (nodeId: string) => void;
   onRequestDelete?: (nodeId: string) => void;
@@ -87,6 +89,8 @@ export function BoardPane({
   onTitleEditStart,
   onTitleEditCancel,
   onRequestExport,
+  onRequestAiRefinementExport,
+  onRequestAiRefinementApply,
   onRequestInsertTemplate,
   onRequestConvertToNote,
   onRequestDelete,
@@ -189,6 +193,8 @@ export function BoardPane({
           onTitleEditStart={onTitleEditStart}
           onTitleEditCancel={onTitleEditCancel}
           onRequestExport={onRequestExport}
+          onRequestAiRefinementExport={onRequestAiRefinementExport}
+          onRequestAiRefinementApply={onRequestAiRefinementApply}
           onRequestInsertTemplate={onRequestInsertTemplate}
           onRequestConvertToNote={onRequestConvertToNote}
           onRequestDelete={onRequestDelete}

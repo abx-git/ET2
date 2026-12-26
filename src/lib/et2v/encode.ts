@@ -7,6 +7,7 @@ import type { TaskRelation } from "@/types/task-relation";
 import type { BoardImportPayload } from "@/lib/task-tree-json";
 import { contextPathNodes } from "@/lib/board-context";
 import { nodeDisplayTitle } from "@/lib/tree-node-kind";
+import { collectSubtreeNodeIds } from "@/lib/tree-utils";
 
 import { AliasMap } from "@/lib/et2v/alias-map";
 import { ET2V_FORMAT, ET2V_MAGIC, ET2V_ROOT_PARENT, ET2V_VERSION } from "@/lib/et2v/constants";
@@ -20,6 +21,8 @@ export interface EncodeEt2vOptions {
   title?: string;
   /** Drill path for \`context\` scope (ids from root to context node). */
   pathIds?: string[];
+  /** Breadcrumb for \`subtree\` refinement exports. */
+  pathTitle?: string;
 }
 
 function finite(n: number | undefined): string {
@@ -245,9 +248,18 @@ export function encodeEt2vFromPayload(
       return `${out.join("\n")}\n`;
     }
     const nMap = new AliasMap("n");
+    const rMap = new AliasMap("r");
     nMap.alias(root.id);
     walkFlatten([root], ET2V_ROOT_PARENT, nMap, out);
-    pushIdLines(out, [nMap]);
+    pushIdLines(out, [nMap, rMap]);
+    const subtreeIds = collectSubtreeNodeIds(root);
+    const rels = (payload.relations ?? []).filter(
+      (r) => subtreeIds.has(r.sourceId) && subtreeIds.has(r.targetId),
+    );
+    pushRelations(rels, nMap, rMap, out);
+    if (options?.pathTitle?.trim()) {
+      out.push(row(["@pathTitle", options.pathTitle.trim()]));
+    }
   }
 
   out.push("@end");

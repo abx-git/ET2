@@ -20,6 +20,7 @@ import {
   getSiblingsList,
   insertUnderParent,
   replaceChildrenUnderParent,
+  replaceNodeById,
   normalizePathIds,
   pathFromRootToNode,
   pathIdsAfterNodeMove,
@@ -492,6 +493,15 @@ export interface TaskTreeState {
     roots: TaskNode[],
     relations: TaskRelation[],
     canvasGroups: Record<string, CanvasGroup[]>,
+  ) => void;
+  /**
+   * KI-Verfeinerung: ersetzt die gewählte Karte inkl. Teilbaum durch die importierte Wurzel.
+   * Relations innerhalb des Zweigs werden ersetzt; Verweise von außen auf alte IDs entfallen.
+   */
+  replaceSubtreeFromAiRefinement: (
+    nodeId: string,
+    root: TaskNode,
+    relations: TaskRelation[],
   ) => void;
   /**
    * Vorlage unter `parentId` einfügen.
@@ -1865,6 +1875,39 @@ export const useTaskTreeStore = create<TaskTreeState>()(
         s.completedTag,
       );
       return { roots: nextRoots, pathIds: normalizePathIds(nextRoots, s.pathIds) };
+    });
+  },
+
+  replaceSubtreeFromAiRefinement: (nodeId, root, relations) => {
+    set((s) => {
+      const existing = findNodeById(s.roots, nodeId);
+      if (!existing) return {};
+      const oldIds = collectSubtreeNodeIds(existing);
+      const takenNow = collectAllNodeIds([...s.roots, ...s.clipboardRoots]);
+      const { roots: freshForest, idMap } = remapTaskNodeForestWithIdMap([root], takenNow);
+      const fresh = freshForest[0];
+      if (!fresh) return {};
+      const nextRoots = refreshCalculatedEffortsInTree(
+        replaceNodeById(s.roots, nodeId, fresh),
+        s.completedTag,
+      );
+      const keptRels = s.relations.filter(
+        (r) => !oldIds.has(r.sourceId) && !oldIds.has(r.targetId),
+      );
+      const mergedRels = [...keptRels];
+      for (const r of relations) {
+        mergedRels.push({
+          ...r,
+          id: createRelationId(mergedRels),
+          sourceId: idMap.get(r.sourceId) ?? r.sourceId,
+          targetId: idMap.get(r.targetId) ?? r.targetId,
+        });
+      }
+      return {
+        roots: nextRoots,
+        relations: sanitizeRelations(nextRoots, mergedRels),
+        pathIds: normalizePathIds(nextRoots, s.pathIds),
+      };
     });
   },
 

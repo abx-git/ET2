@@ -26,3 +26,10 @@ export {
   extractEt2vFromClipboardText,
   et2vExportFilename,
 } from "@/lib/et2v/package";
+export {
+  ET2V_AI_REFINEMENT_PROMPT,
+  buildEt2vAiRefinementPackage,
+  buildSubtreePayloadForNode,
+  copyAiRefinementPackageForNode,
+  extractAiRefinementEt2vText,
+} from "@/lib/et2v/ai-refinement";
