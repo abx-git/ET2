@@ -95,7 +95,7 @@ export function BoardHeaderMoreMenu({
         <div
           id={menuId}
           role="menu"
-          className="absolute right-0 z-40 mt-1.5 w-64 origin-top-right rounded-xl border border-slate-200/90 bg-white p-1.5 shadow-lg shadow-slate-900/10"
+          className="absolute right-0 z-[60] mt-1.5 w-64 origin-top-right rounded-xl border border-slate-200/90 bg-white p-1.5 shadow-lg shadow-slate-900/10"
         >
           <button
             type="button"
