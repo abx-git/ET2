@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Plus, Printer } from "lucide-react";
 import { useEffect } from "react";
 
 import type { CardFieldVisibility } from "@/lib/card-field-visibility";
@@ -248,6 +248,7 @@ export interface ContextCardListProps {
   onRequestInsertTemplate?: (nodeId: string) => void;
   onRequestConvertToNote?: (nodeId: string) => void;
   onRequestDelete?: (nodeId: string) => void;
+  onPrintList?: () => void;
 }
 
 export function ContextCardList({
@@ -283,6 +284,7 @@ export function ContextCardList({
   onRequestInsertTemplate,
   onRequestConvertToNote,
   onRequestDelete,
+  onPrintList,
 }: ContextCardListProps) {
   const noteAccentColor = useTaskTreeStore((s) => s.noteAccentColor);
   const appearance = useTaskTreeStore((s) => s.appearance);
@@ -358,6 +360,18 @@ export function ContextCardList({
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          {onPrintList ? (
+            <button
+              type="button"
+              onClick={onPrintList}
+              className="et2-btn"
+              title="Aktuelle Listenansicht drucken (Filter, Aufklappzustand, Auswahl)"
+              aria-label="Listenansicht drucken"
+            >
+              <Printer className="h-3.5 w-3.5" aria-hidden />
+              Drucken
+            </button>
+          ) : null}
           <button
             type="button"
             onClick={onAddSibling}

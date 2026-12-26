@@ -51,6 +51,7 @@ export interface BoardPaneProps {
   onRequestInsertTemplate?: (nodeId: string) => void;
   onRequestConvertToNote?: (nodeId: string) => void;
   onRequestDelete?: (nodeId: string) => void;
+  onPrintList?: () => void;
 }
 
 export function BoardPane({
@@ -94,6 +95,7 @@ export function BoardPane({
   onRequestInsertTemplate,
   onRequestConvertToNote,
   onRequestDelete,
+  onPrintList,
 }: BoardPaneProps) {
   const isSource = transferRole === "source";
   const isTarget = transferRole === "target";
@@ -198,6 +200,7 @@ export function BoardPane({
           onRequestInsertTemplate={onRequestInsertTemplate}
           onRequestConvertToNote={onRequestConvertToNote}
           onRequestDelete={onRequestDelete}
+          onPrintList={onPrintList}
         />
       </div>
     </div>

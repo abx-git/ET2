@@ -3,7 +3,7 @@
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { printBoardView } from "@/lib/print-board";
+import { printBoardView, printListView } from "@/lib/print-board";
 
 describe("printBoardView", () => {
   afterEach(() => {
@@ -17,6 +17,17 @@ describe("printBoardView", () => {
     });
 
     printBoardView();
+
+    expect(document.body.getAttribute("data-et2-print-surface")).toBe(null);
+    expect(printSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("setzt list Print-Surface für printListView", () => {
+    const printSpy = vi.spyOn(window, "print").mockImplementation(() => {
+      window.dispatchEvent(new Event("afterprint"));
+    });
+
+    printListView();
 
     expect(document.body.getAttribute("data-et2-print-surface")).toBe(null);
     expect(printSpy).toHaveBeenCalledTimes(1);

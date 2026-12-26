@@ -15,6 +15,7 @@ import {
 } from "@dnd-kit/core";
 import { FileStack, HardDrive, LayoutGrid, List, ListTree, Loader2, Redo2, Save, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
+import { flushSync } from "react-dom";
 import { useStore } from "zustand";
 
 import {
@@ -137,6 +138,8 @@ import {
   shouldIgnoreCardKeyboard,
 } from "@/lib/card-keyboard-nav";
 import { flattenVisibleCards } from "@/lib/card-expand";
+import { buildListPrintSnapshot, type ListPrintSnapshot } from "@/lib/list-print";
+import { printListView } from "@/lib/print-board";
 import { readLightModeEnabled } from "@/lib/light-mode";
 import {
   splitTransferBlockMessage,
@@ -183,6 +186,7 @@ import { BoardHeaderMoreMenu } from "./board-header-more-menu";
 import { TagFilterBar } from "./tag-filter-bar";
 import { BetaBadge } from "./beta-badge";
 import { BoardPane } from "./board-pane";
+import { ListPrintDocument } from "./list-print-document";
 import { SplitCommanderBar } from "./split-commander-bar";
 import { BreadcrumbTrail } from "./breadcrumb-trail";
 import { ClipboardDropTarget } from "./clipboard-drop-target";
@@ -323,6 +327,7 @@ export function TaskBoard() {
     right: null,
   });
   const keyboardFocusNodeId = keyboardFocusByPane[activePane];
+  const [listPrintSnapshot, setListPrintSnapshot] = useState<ListPrintSnapshot | null>(null);
   const setKeyboardFocusNodeId = useCallback(
     (nodeId: string | null, pane: BoardPaneId = activePane) => {
       setKeyboardFocusByPane((prev) =>
@@ -1518,6 +1523,53 @@ export function TaskBoard() {
     return result;
   }, [roots, contextByPane]);
 
+  const handlePrintListPane = useCallback(
+    (paneId: BoardPaneId) => {
+      const snapshot = buildListPrintSnapshot({
+        contextTitle: contextLabelByPane[paneId],
+        breadcrumbNodes: breadcrumbPathByPane[paneId],
+        contextNodes: contextListNodesByPane[paneId],
+        interactionMode: cardInteractionMode,
+        collapsedIds: cardCollapsedSet,
+        keyboardFocusNodeId: keyboardFocusByPane[paneId],
+        hideCompletedTasks,
+        completedTag,
+        filterTags,
+        filterExcludeTags,
+        filterColors,
+        filterScheduleKinds,
+        filterCombineMode,
+        fieldVisibility: cardFieldVisibility,
+        effortOnTasksEnabled,
+      });
+      flushSync(() => setListPrintSnapshot(snapshot));
+      printListView();
+    },
+    [
+      breadcrumbPathByPane,
+      cardCollapsedSet,
+      cardFieldVisibility,
+      cardInteractionMode,
+      completedTag,
+      contextLabelByPane,
+      contextListNodesByPane,
+      effortOnTasksEnabled,
+      filterColors,
+      filterCombineMode,
+      filterExcludeTags,
+      filterScheduleKinds,
+      filterTags,
+      hideCompletedTasks,
+      keyboardFocusByPane,
+    ],
+  );
+
+  useEffect(() => {
+    const clear = () => setListPrintSnapshot(null);
+    window.addEventListener("afterprint", clear);
+    return () => window.removeEventListener("afterprint", clear);
+  }, []);
+
   const paneNavSnapshotRef = useRef({
     roots,
     visibleIdsByPane,
@@ -2213,6 +2265,9 @@ export function TaskBoard() {
         onRequestInsertTemplate={(nodeId) => setTemplateInsertParentId(nodeId)}
         onRequestConvertToNote={(nodeId) => convertCardToNote(nodeId)}
         onRequestDelete={handleRequestDelete}
+        onPrintList={
+          boardViewMode === "list" ? () => handlePrintListPane(paneId) : undefined
+        }
       />
     );
   };
@@ -2587,6 +2642,8 @@ export function TaskBoard() {
         <span className="hidden shrink-0 sm:inline">ET2 · © A. Bergmann</span>
         <span className="shrink-0 sm:hidden">© A. Bergmann</span>
       </footer>
+
+      <ListPrintDocument snapshot={listPrintSnapshot} />
 
       <JsonExportPreviewDialog
         open={boardJsonExportOpen}

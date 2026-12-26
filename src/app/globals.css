@@ -1032,4 +1032,152 @@ div.mdxeditor-popup-container {
   .et2-app:has([data-et2-print-surface="canvas"]) [data-et2-export-hide="true"] {
     display: none !important;
   }
+
+  /* —— Listenansicht (dediziertes Print-Dokument) —— */
+  .et2-app:has([data-et2-print-surface="list"]) .et2-shell-bar,
+  .et2-app:has([data-et2-print-surface="list"]) .et2-status-bar,
+  .et2-app:has([data-et2-print-surface="list"]) [data-et2-outline-rail],
+  .et2-app:has([data-et2-print-surface="list"]) [data-et2-list-workspace],
+  .et2-app:has([data-et2-print-surface="list"]) [data-et2-canvas-shell] {
+    display: none !important;
+  }
+
+  .et2-app:has([data-et2-print-surface="list"]) .et2-list-print-root {
+    display: block !important;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
+    width: auto !important;
+    height: auto !important;
+    overflow: visible !important;
+    clip: auto !important;
+    clip-path: none !important;
+  }
+}
+
+/* Screen: Print-Dokument verborgen halten */
+.et2-list-print-root {
+  position: fixed;
+  left: -10000px;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.et2-list-print-article {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 11pt;
+  line-height: 1.45;
+  color: #0f172a;
+}
+
+.et2-list-print-eyebrow {
+  margin: 0 0 0.35rem;
+  font-family: system-ui, sans-serif;
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #64748b;
+}
+
+.et2-list-print-title {
+  margin: 0 0 0.25rem;
+  font-size: 18pt;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.et2-list-print-breadcrumb,
+.et2-list-print-meta {
+  margin: 0.15rem 0 0;
+  font-family: system-ui, sans-serif;
+  font-size: 9pt;
+  color: #475569;
+}
+
+.et2-list-print-selected {
+  font-weight: 600;
+  color: #1e293b;
+}
+
+.et2-list-print-rows {
+  margin: 1.1rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.et2-list-print-row {
+  margin: 0;
+  padding: 0.45rem 0 0.5rem;
+  border-bottom: 1px solid #e2e8f0;
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+.et2-list-print-row-selected {
+  border-left: 3px solid #2563eb;
+  padding-left: calc(0.35rem - 3px);
+  background: #f8fafc;
+}
+
+.et2-list-print-row-done .et2-list-print-row-title {
+  color: #64748b;
+  text-decoration: line-through;
+}
+
+.et2-list-print-row-note .et2-list-print-row-title {
+  font-style: italic;
+}
+
+.et2-list-print-row-title {
+  margin: 0;
+  font-size: 12pt;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.et2-list-print-row-meta {
+  margin: 0.2rem 0 0;
+  font-family: system-ui, sans-serif;
+  font-size: 8.5pt;
+  color: #64748b;
+}
+
+.et2-list-print-row-body {
+  margin-top: 0.35rem;
+  font-size: 10pt;
+  color: #334155;
+}
+
+.et2-list-print-row-body .note-mdx-content {
+  font-size: inherit;
+}
+
+.et2-list-print-empty {
+  margin: 1.5rem 0 0;
+  font-style: italic;
+  color: #64748b;
+}
+
+.et2-list-print-footer {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 1.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #cbd5e1;
+  font-family: system-ui, sans-serif;
+  font-size: 8pt;
+  color: #94a3b8;
+}
+
+@media print {
+  .et2-list-print-row-selected {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
 }

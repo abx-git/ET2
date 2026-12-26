@@ -1,19 +1,30 @@
 /**
- * Drucken des sichtbaren Canvas-Ausschnitts.
- * Styles: `globals.css` @media print + `:has([data-et2-print-surface="canvas"])`.
+ * Drucken des sichtbaren Board-Ausschnitts (Canvas oder Liste).
+ * Styles: `globals.css` @media print + `:has([data-et2-print-surface=…])`.
  */
 
 const BODY_ATTR = "data-et2-print-surface";
 
-/** Setzt Print-Surface auf `body` bis nach `afterprint`. */
-export function printBoardView(): void {
+export type PrintSurface = "canvas" | "list";
+
+function printWithSurface(surface: PrintSurface): void {
   if (typeof window === "undefined" || typeof document === "undefined") return;
 
-  document.body.setAttribute(BODY_ATTR, "canvas");
+  document.body.setAttribute(BODY_ATTR, surface);
   const cleanup = () => {
     document.body.removeAttribute(BODY_ATTR);
     window.removeEventListener("afterprint", cleanup);
   };
   window.addEventListener("afterprint", cleanup);
   window.print();
+}
+
+/** Setzt Print-Surface auf `body` bis nach `afterprint`. */
+export function printBoardView(): void {
+  printWithSurface("canvas");
+}
+
+/** Druckt die vorbereitete Listenansicht (`ListPrintDocument`). */
+export function printListView(): void {
+  printWithSurface("list");
 }
