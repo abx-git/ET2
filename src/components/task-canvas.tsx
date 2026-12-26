@@ -69,6 +69,7 @@ import { exportVisibleCanvasToPdf } from "@/lib/canvas-pdf-export";
 import { exportVisibleCanvasToPng, exportCanvasSceneToSvg, copyCanvasSceneToDrawioClipboard } from "@/lib/canvas-image-export";
 import { exportCanvasAsMermaid } from "@/lib/canvas-mermaid";
 import { exportCanvasAsPrompt } from "@/lib/prompt-export";
+import { printBoardView } from "@/lib/print-board";
 import { relationsForContext } from "@/lib/task-relations";
 import { isTaskMarkedDone } from "@/lib/task-tags";
 import { shouldIgnoreCardKeyboard } from "@/lib/card-keyboard-nav";
@@ -986,6 +987,9 @@ export function TaskCanvas({
         onExportPdf={() => {
           void exportVisibleViewportPdf();
         }}
+        onExportPrint={() => {
+          printBoardView("canvas");
+        }}
         onExportPng={() => {
           void exportVisibleViewportImage("png");
         }}
@@ -1052,6 +1056,7 @@ export function TaskCanvas({
       <div
         ref={setShellRef}
         data-et2-canvas-shell
+        data-et2-print-surface="canvas"
         className={[
           "relative min-h-0 flex-1 overflow-hidden bg-[var(--canvas)] bg-[radial-gradient(circle_at_1px_1px,var(--border)_1px,transparent_0)] bg-[length:24px_24px]",
           canvasDropOver ? "ring-2 ring-inset ring-sky-400/70" : "",

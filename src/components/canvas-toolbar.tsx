@@ -18,6 +18,7 @@ import {
   FileText,
   FileType2,
   Image,
+  Printer,
   Loader2,
   Maximize2,
   RotateCcw,
@@ -61,6 +62,7 @@ export interface CanvasToolbarProps {
   onResetView: () => void;
   onExportPrompt: () => void | Promise<void>;
   onExportPdf: () => void;
+  onExportPrint: () => void;
   onExportPng: () => void;
   onExportSvg: () => void;
   onCopyDrawio: () => void;
@@ -152,6 +154,7 @@ export function CanvasToolbar({
   onResetView,
   onExportPrompt,
   onExportPdf,
+  onExportPrint,
   onExportPng,
   onExportSvg,
   onCopyDrawio,
@@ -475,6 +478,19 @@ export function CanvasToolbar({
           >
             <FileType2 className={iconClass} aria-hidden />
             {pdfExporting ? "PDF…" : "PDF (Ansicht)"}
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className={menuItemClass}
+            disabled={exportBusy}
+            onClick={() => {
+              closeMenus();
+              onExportPrint();
+            }}
+          >
+            <Printer className={iconClass} aria-hidden />
+            Drucken (Ansicht)
           </button>
           <button
             type="button"
