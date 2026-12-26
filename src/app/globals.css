@@ -1033,30 +1033,46 @@ div.mdxeditor-popup-container {
     display: none !important;
   }
 
-  /* —— Listenansicht: nur das Print-Dokument (Attribut auf body) —— */
-  body[data-et2-print-surface="list"] * {
-    visibility: hidden;
+  /* —— Listenansicht: nur Print-Dokument, normaler Seitenfluss (Mehrseiten-A4) —— */
+  body[data-et2-print-surface="list"] > *:not(.et2-app):not(:has(.et2-list-print-root)) {
+    display: none !important;
   }
 
-  body[data-et2-print-surface="list"] .et2-list-print-root,
-  body[data-et2-print-surface="list"] .et2-list-print-root * {
-    visibility: visible;
+  body[data-et2-print-surface="list"] .et2-app {
+    display: block !important;
+    position: static !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  body[data-et2-print-surface="list"] .et2-app > *:not(.et2-list-print-root) {
+    display: none !important;
   }
 
   body[data-et2-print-surface="list"] .et2-list-print-root {
     display: block !important;
-    position: absolute !important;
-    left: 0 !important;
-    top: 0 !important;
+    position: static !important;
+    left: auto !important;
+    top: auto !important;
     width: 100% !important;
     max-width: 100% !important;
     height: auto !important;
     min-height: 0 !important;
+    max-height: none !important;
     overflow: visible !important;
     clip: auto !important;
     clip-path: none !important;
     white-space: normal !important;
     pointer-events: none;
+  }
+
+  body[data-et2-print-surface="list"] .et2-list-print-article,
+  body[data-et2-print-surface="list"] .et2-list-print-rows {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
   }
 }
 
@@ -1094,6 +1110,8 @@ div.mdxeditor-popup-container {
   margin-bottom: 1.35rem;
   padding-bottom: 0.85rem;
   border-bottom: 1px solid #e4e4e7;
+  break-after: avoid-page;
+  page-break-after: avoid;
 }
 
 .et2-list-print-title {
@@ -1147,8 +1165,8 @@ div.mdxeditor-popup-container {
   margin: 0;
   padding: 0.55rem 0 0.6rem calc(0.15rem + var(--et2-print-depth) * 0.95rem);
   border-bottom: 1px solid #f4f4f5;
-  break-inside: avoid;
-  page-break-inside: avoid;
+  break-inside: auto;
+  page-break-inside: auto;
 }
 
 .et2-list-print-row[data-depth]:not([data-depth="0"]) {
@@ -1181,6 +1199,8 @@ div.mdxeditor-popup-container {
   font-weight: 600;
   line-height: 1.35;
   color: #18181b;
+  break-after: avoid-page;
+  page-break-after: avoid;
 }
 
 .et2-list-print-row-kind {
@@ -1240,6 +1260,11 @@ div.mdxeditor-popup-container {
 @media print {
   body[data-et2-print-surface="list"] .et2-list-print-article {
     padding: 0;
+  }
+
+  .et2-list-print-footer {
+    break-before: avoid-page;
+    page-break-before: avoid;
   }
 
   .et2-list-print-row-selected,
