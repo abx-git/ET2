@@ -22,14 +22,34 @@ describe("printBoardView", () => {
     expect(printSpy).toHaveBeenCalledTimes(1);
   });
 
-  it("setzt list Print-Surface für printListView", () => {
-    const printSpy = vi.spyOn(window, "print").mockImplementation(() => {
-      window.dispatchEvent(new Event("afterprint"));
-    });
+  it("druckt Liste über isoliertes Iframe mit Dokumentinhalt", () => {
+    const root = document.createElement("div");
+    root.setAttribute("data-et2-list-print", "");
+    const article = document.createElement("article");
+    article.className = "et2-list-print-article";
+    article.innerHTML = "<h1>Test</h1>";
+    root.appendChild(article);
+    document.body.appendChild(root);
 
     printListView();
 
-    expect(document.body.getAttribute("data-et2-print-surface")).toBe(null);
-    expect(printSpy).toHaveBeenCalledTimes(1);
+    const iframe = document.getElementById("et2-list-print-iframe") as HTMLIFrameElement | null;
+    expect(iframe).not.toBeNull();
+    const iframeDoc = iframe?.contentDocument;
+    expect(iframeDoc?.querySelector(".et2-list-print-article h1")?.textContent).toBe("Test");
+    expect(iframeDoc?.querySelector("style")?.textContent).toContain("@page");
+
+    iframe?.remove();
+    root.remove();
+  });
+
+  it("printListView ohne Dokument ist no-op", () => {
+    document.querySelectorAll("[data-et2-list-print]").forEach((el) => el.remove());
+    const printSpy = vi.spyOn(window, "print").mockImplementation(() => {});
+
+    printListView();
+
+    expect(printSpy).not.toHaveBeenCalled();
+    expect(document.getElementById("et2-list-print-iframe")).toBeNull();
   });
 });
