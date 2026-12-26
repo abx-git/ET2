@@ -13,7 +13,7 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { FileStack, HardDrive, LayoutGrid, List, ListTree, Loader2, Presentation, Redo2, Save, Undo2 } from "lucide-react";
+import { FileStack, HardDrive, LayoutGrid, List, ListTree, Loader2, Redo2, Save, Undo2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ChangeEvent } from "react";
 import { useStore } from "zustand";
 
@@ -22,7 +22,6 @@ import {
   runManualBoardBackup,
 } from "@/components/board-backup-sync";
 import { TaskCanvas } from "@/components/task-canvas";
-import { TaskPresentation } from "@/components/task-presentation";
 import { applyAppearanceToElement } from "@/lib/board-appearance";
 import {
   backupBeforeSuspiciousSwitch,
@@ -272,7 +271,7 @@ export function TaskBoard() {
   /** Split View nur Desktop; Einstellung bleibt im Store erhalten. */
   const showSplitView = splitViewEnabled && !isMobileLayout;
   const commanderSplit = showSplitView && boardViewMode === "list" && !lightModeEnabled;
-  /** Rechtes Notiz-/Detail-Panel in Listen- und Canvas-Ansicht (nicht Light/Presentation). */
+  /** Rechtes Notiz-/Detail-Panel in Listen- und Canvas-Ansicht (nicht Light-Modus). */
   const sideDetailPanelEnabled =
     !lightModeEnabled && (boardViewMode === "list" || boardViewMode === "canvas");
   const setContextNodeId = useTaskTreeStore((s) => s.setContextNodeId);
@@ -1563,7 +1562,6 @@ export function TaskBoard() {
   const boardMaxVisibleLevels = useMemo(() => getBoardMaxVisibleLevels(roots), [roots]);
 
   const cardKeyboardBlocked =
-    (!lightModeEnabled && boardViewMode === "presentation") ||
     titleEditNodeId !== null ||
     editorOpen ||
     pendingDeleteId !== null ||
@@ -1935,10 +1933,10 @@ export function TaskBoard() {
   }, [roots, searchFocusNodeId, titleEditNodeId, editorNodeId]);
 
   useEffect(() => {
-    if (lightModeEnabled || boardViewMode === "presentation") {
+    if (lightModeEnabled) {
       setDetailPanelNodeId(null);
     }
-  }, [boardViewMode, lightModeEnabled]);
+  }, [lightModeEnabled]);
 
   useEffect(() => {
     if (!detailPanelNodeId) return;
@@ -2283,19 +2281,6 @@ export function TaskBoard() {
                 <LayoutGrid className="h-3.5 w-3.5" aria-hidden />
                 <span className="hidden sm:inline">Canvas</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setBoardViewMode("presentation")}
-                className={[
-                  "et2-segment",
-                  boardViewMode === "presentation" ? "et2-segment-active" : "",
-                ].join(" ")}
-                title="Präsentationsansicht"
-                aria-pressed={boardViewMode === "presentation"}
-              >
-                <Presentation className="h-3.5 w-3.5" aria-hidden />
-                <span className="hidden sm:inline">Präsentation</span>
-              </button>
             </div>
           ) : null}
 
@@ -2490,8 +2475,6 @@ export function TaskBoard() {
                           <TaskCanvas onOpenNoteEditor={openEditor} />
                         </div>
                       </>
-                    ) : boardViewMode === "presentation" ? (
-                      <TaskPresentation />
                     ) : showSplitView ? (
                       <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
                         <div className="flex min-h-0 min-w-0 flex-1 flex-row overflow-hidden">
