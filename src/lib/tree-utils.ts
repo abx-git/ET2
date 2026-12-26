@@ -332,6 +332,28 @@ export function detachNodeById(
 }
 
 /** Fügt `insert` als Kind von `parentId` (null = Wurzel) an `index` in die Geschwisterliste ein. */
+/** Ersetzt einen Knoten inkl. Teilbaum an derselben Stelle im Baum. */
+export function replaceNodeById(
+  nodes: TaskNode[],
+  targetId: string,
+  replacement: TaskNode,
+): TaskNode[] {
+  let replaced = false;
+  const next = nodes.map((n) => {
+    if (n.id === targetId) {
+      replaced = true;
+      return replacement;
+    }
+    return n;
+  });
+  if (replaced) return next;
+  return nodes.map((n) => {
+    if (!n.children.length) return n;
+    const children = replaceNodeById(n.children, targetId, replacement);
+    return children === n.children ? n : { ...n, children };
+  });
+}
+
 /** Ersetzt die Kinderliste eines Knotens (oder die Wurzeln bei `parentId === null`). */
 export function replaceChildrenUnderParent(
   nodes: TaskNode[],

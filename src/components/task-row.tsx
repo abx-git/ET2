@@ -5,9 +5,11 @@ import {
   ChevronRight,
   Circle,
   CircleCheck,
+  ClipboardPaste,
   Download,
   ExternalLink,
   FileStack,
+  Sparkles,
   ListPlus,
   MoreHorizontal,
   Pencil,
@@ -108,6 +110,8 @@ export interface TaskRowProps {
   onAddChild: () => void;
   onOpenDetails: () => void;
   onRequestExport?: () => void;
+  onRequestAiRefinementExport?: () => void;
+  onRequestAiRefinementApply?: () => void;
   onRequestInsertTemplate?: () => void;
   onRequestConvertToNote?: () => void;
   onRequestDelete?: () => void;
@@ -134,6 +138,8 @@ export function TaskRow({
   onAddChild,
   onOpenDetails,
   onRequestExport,
+  onRequestAiRefinementExport,
+  onRequestAiRefinementApply,
   onRequestInsertTemplate,
   onRequestConvertToNote,
   onRequestDelete,
@@ -414,6 +420,34 @@ export function TaskRow({
           >
             <Download className="h-3.5 w-3.5" aria-hidden />
             Exportieren…
+          </button>
+        ) : null}
+        {onRequestAiRefinementExport ? (
+          <button
+            type="button"
+            role="menuitem"
+            className={rowMenuItemClass}
+            onClick={() => {
+              setMenuOpen(false);
+              onRequestAiRefinementExport();
+            }}
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden />
+            Export for AI Prompt
+          </button>
+        ) : null}
+        {onRequestAiRefinementApply ? (
+          <button
+            type="button"
+            role="menuitem"
+            className={rowMenuItemClass}
+            onClick={() => {
+              setMenuOpen(false);
+              onRequestAiRefinementApply();
+            }}
+          >
+            <ClipboardPaste className="h-3.5 w-3.5" aria-hidden />
+            Apply AI refinement…
           </button>
         ) : null}
         {onRequestInsertTemplate ? (

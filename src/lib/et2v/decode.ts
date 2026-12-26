@@ -32,6 +32,8 @@ export interface Et2vDecodeResult {
   payload: BoardImportPayload;
   /** Single root for subtree scope (first root of forest). */
   subtreeRoot?: TaskNode;
+  /** Relations inside a \`subtree\` scope (between nodes of the branch). */
+  subtreeRelations?: TaskRelation[];
 }
 
 interface NodeDraft {
@@ -461,11 +463,12 @@ export function decodeEt2vText(text: string): Et2vDecodeResult | null {
       title,
       pathIds,
       subtreeRoot,
+      subtreeRelations: safeRelations,
       payload: {
-        roots: [],
+        roots: [subtreeRoot],
         pathIds: [],
         columnTitleOverrides: {},
-        relations: [],
+        relations: safeRelations,
       },
     };
   }

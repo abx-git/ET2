@@ -16,8 +16,12 @@ import { CanvasGroupBox } from "@/components/canvas-group-box";
 import { KeyboardShortcutsHelpDialog } from "@/components/keyboard-shortcuts-help-dialog";
 import { contextChildren, contextPathIds } from "@/lib/board-context";
 import { parseEt2vImport } from "@/lib/board-import-text";
+import {
+  copyAiRefinementPackageForNode,
+  encodeEt2vFromPayload,
+  et2vExportFilename,
+} from "@/lib/et2v";
 import { boardPayloadFromStoreState } from "@/lib/file-board-reconcile";
-import { encodeEt2vFromPayload, et2vExportFilename } from "@/lib/et2v";
 import { displayCardRect } from "@/lib/canvas-depth-style";
 import { nodeHasCanvasPosition } from "@/lib/canvas-layout";
 import {
@@ -71,6 +75,7 @@ import { exportCanvasAsMermaid } from "@/lib/canvas-mermaid";
 import { exportCanvasAsPrompt } from "@/lib/prompt-export";
 import { printBoardView } from "@/lib/print-board";
 import { relationsForContext } from "@/lib/task-relations";
+import { findNodeById } from "@/lib/tree-utils";
 import { isTaskMarkedDone } from "@/lib/task-tags";
 import { shouldIgnoreCardKeyboard } from "@/lib/card-keyboard-nav";
 import { isCardNode, isNoteNode, isSymbolNode } from "@/lib/tree-node-kind";
@@ -196,6 +201,7 @@ export function TaskCanvas({
   const importCanvasMermaid = useTaskTreeStore((s) => s.importCanvasMermaid);
   const importEt2vContext = useTaskTreeStore((s) => s.importEt2vContext);
   const importSubtreeRoot = useTaskTreeStore((s) => s.importSubtreeRoot);
+  const replaceSubtreeFromAiRefinement = useTaskTreeStore((s) => s.replaceSubtreeFromAiRefinement);
 
   const shellRef = useRef<HTMLDivElement>(null);
   const [panning, setPanning] = useState(false);
@@ -224,6 +230,7 @@ export function TaskCanvas({
   const [et2vExportOpen, setEt2vExportOpen] = useState(false);
   const [et2vExportText, setEt2vExportText] = useState("");
   const [et2vPasteOpen, setEt2vPasteOpen] = useState(false);
+  const [aiRefineTargetNodeId, setAiRefineTargetNodeId] = useState<string | null>(null);
   const panStart = useRef({ x: 0, y: 0, vx: 0, vy: 0 });
   const spaceDown = useRef(false);
   const multiDrag = useRef<{ ox: number; oy: number } | null>(null);
@@ -724,6 +731,38 @@ export function TaskCanvas({
       window.alert("Ungültiges ET2V — erwartet wird # et2v/1 oder ein ET2V-Paket.");
     },
     [contextNodeId, importEt2vContext, importSubtreeRoot],
+  );
+
+  const applyAiRefinementImport = useCallback(
+    (text: string) => {
+      const nodeId = aiRefineTargetNodeId;
+      if (!nodeId) return;
+      const trimmed = text.trim();
+      if (!trimmed) {
+        window.alert("Kein Inhalt.");
+        return;
+      }
+      const parsed = parseEt2vImport(trimmed);
+      if (parsed.subtreeRoot) {
+        replaceSubtreeFromAiRefinement(nodeId, parsed.subtreeRoot, parsed.subtreeRelations);
+        setAiRefineTargetNodeId(null);
+        return;
+      }
+      if (parsed.context) {
+        importEt2vContext(
+          nodeId,
+          parsed.context.roots,
+          parsed.context.relations ?? [],
+          parsed.context.canvasGroups ?? {},
+        );
+        setAiRefineTargetNodeId(null);
+        return;
+      }
+      window.alert(
+        "Ungültiges Format — erwartet wird ET2V (# et2v/1) mit @scope subtree oder context.",
+      );
+    },
+    [aiRefineTargetNodeId, replaceSubtreeFromAiRefinement, importEt2vContext],
   );
 
   const selectCanvasNodeForMenu = useCallback((nodeId: string) => {
@@ -1529,6 +1568,36 @@ export function TaskCanvas({
                         type="button"
                         className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-slate-800 hover:bg-slate-100"
                         onClick={() => {
+                          void copyAiRefinementPackageForNode(
+                            roots,
+                            relations,
+                            contextMenu.nodeId!,
+                          ).then((ok) => {
+                            if (!ok) {
+                              window.alert(
+                                "Export for AI Prompt konnte nicht in die Zwischenablage kopiert werden.",
+                              );
+                            }
+                          });
+                          setContextMenu(null);
+                        }}
+                      >
+                        ✨ Export for AI Prompt
+                      </button>
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-slate-800 hover:bg-slate-100"
+                        onClick={() => {
+                          setAiRefineTargetNodeId(contextMenu.nodeId!);
+                          setContextMenu(null);
+                        }}
+                      >
+                        📥 Apply AI refinement…
+                      </button>
+                      <button
+                        type="button"
+                        className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-slate-800 hover:bg-slate-100"
+                        onClick={() => {
                           duplicateCanvasSelection();
                           setContextMenu(null);
                         }}
@@ -1874,6 +1943,21 @@ export function TaskCanvas({
         fileButtonLabel="Datei laden"
         onClose={() => setEt2vPasteOpen(false)}
         onApplyPastedText={applyEt2vImport}
+      />
+      <JsonPasteImportDialog
+        open={aiRefineTargetNodeId !== null}
+        title={
+          aiRefineTargetNodeId !== null
+            ? `Apply AI refinement — „${findNodeById(roots, aiRefineTargetNodeId)?.title?.trim() || "Karte"}“`
+            : "Apply AI refinement"
+        }
+        hint="ET2V aus der KI einfügen (# et2v/1, @scope subtree). Ersetzt die gewählte Karte inkl. Unterbaum."
+        placeholder={"# et2v/1\n@format hierarchical-task-manager-et2v\n…"}
+        applyLabel="Zweig übernehmen"
+        fileAccept=".txt,.et2v,text/plain"
+        fileButtonLabel="Datei laden"
+        onClose={() => setAiRefineTargetNodeId(null)}
+        onApplyPastedText={applyAiRefinementImport}
       />
     </div>
   );

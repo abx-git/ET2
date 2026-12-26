@@ -3,8 +3,10 @@
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import {
   ChevronRight,
+  ClipboardPaste,
   Download,
   FileStack,
+  Sparkles,
   ListPlus,
   MoreHorizontal,
   Pencil,
@@ -63,6 +65,8 @@ export interface NoteRowProps {
   onAddChild: () => void;
   onOpenDetails: () => void;
   onRequestExport?: () => void;
+  onRequestAiRefinementExport?: () => void;
+  onRequestAiRefinementApply?: () => void;
   onRequestInsertTemplate?: () => void;
   onRequestDelete?: () => void;
 }
@@ -83,6 +87,8 @@ export function NoteRow({
   onAddChild,
   onOpenDetails,
   onRequestExport,
+  onRequestAiRefinementExport,
+  onRequestAiRefinementApply,
   onRequestInsertTemplate,
   onRequestDelete,
 }: NoteRowProps) {
@@ -201,6 +207,34 @@ export function NoteRow({
           >
             <Download className="h-3.5 w-3.5" aria-hidden />
             Exportieren…
+          </button>
+        ) : null}
+        {onRequestAiRefinementExport ? (
+          <button
+            type="button"
+            role="menuitem"
+            className={rowMenuItemClass}
+            onClick={() => {
+              setMenuOpen(false);
+              onRequestAiRefinementExport();
+            }}
+          >
+            <Sparkles className="h-3.5 w-3.5" aria-hidden />
+            Export for AI Prompt
+          </button>
+        ) : null}
+        {onRequestAiRefinementApply ? (
+          <button
+            type="button"
+            role="menuitem"
+            className={rowMenuItemClass}
+            onClick={() => {
+              setMenuOpen(false);
+              onRequestAiRefinementApply();
+            }}
+          >
+            <ClipboardPaste className="h-3.5 w-3.5" aria-hidden />
+            Apply AI refinement…
           </button>
         ) : null}
         {onRequestInsertTemplate ? (

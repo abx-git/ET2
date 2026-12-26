@@ -56,6 +56,7 @@ import { parseEt2vImport } from "@/lib/board-import-text";
 import {
   ET2V_SCHEMA_FILENAME,
   buildEt2vClipboardPackage,
+  copyAiRefinementPackageForNode,
   encodeEt2vFromPayload,
   et2vExportFilename,
   stringifyEt2vSchema,
@@ -295,6 +296,8 @@ export function TaskBoard() {
   const convertCardToNote = useTaskTreeStore((s) => s.convertCardToNote);
   const columnTitleOverrides = useTaskTreeStore((s) => s.columnTitleOverrides);
   const importSubtreeRoot = useTaskTreeStore((s) => s.importSubtreeRoot);
+  const importEt2vContext = useTaskTreeStore((s) => s.importEt2vContext);
+  const replaceSubtreeFromAiRefinement = useTaskTreeStore((s) => s.replaceSubtreeFromAiRefinement);
   const applyTemplateUnder = useTaskTreeStore((s) => s.applyTemplateUnder);
   const importPastedCards = useTaskTreeStore((s) => s.importPastedCards);
   const cardFieldVisibility = useTaskTreeStore((s) => s.cardFieldVisibility);
@@ -362,6 +365,7 @@ export function TaskBoard() {
   const [pasteImportOpen, setPasteImportOpen] = useState(false);
   const [workingFilePasteOpen, setWorkingFilePasteOpen] = useState(false);
   const [pasteSubtreeParentId, setPasteSubtreeParentId] = useState<string | null>(null);
+  const [aiRefineTargetNodeId, setAiRefineTargetNodeId] = useState<string | null>(null);
   const [pasteListParentId, setPasteListParentId] = useState<string | null>(null);
   const [branchExportNode, setBranchExportNode] = useState<TaskNode | null>(null);
   const [templateSaveRoot, setTemplateSaveRoot] = useState<TaskNode | null>(null);
@@ -1038,6 +1042,51 @@ export function TaskBoard() {
   const handleExportMindmapMm = () => {
     const stamp = new Date().toISOString().slice(0, 10);
     downloadTextFile(`task-board-${stamp}.mm`, taskRootsToFreemindMm(roots), "application/xml");
+  };
+
+  const handleAiRefinementExport = useCallback(
+    async (nodeId: string) => {
+      const ok = await copyAiRefinementPackageForNode(roots, relations, nodeId);
+      if (!ok) {
+        window.alert(
+          "Export for AI Prompt konnte nicht in die Zwischenablage kopiert werden.",
+        );
+      }
+    },
+    [roots, relations],
+  );
+
+  const applyAiRefinementPastedText = (raw: string) => {
+    const nodeId = aiRefineTargetNodeId;
+    if (!nodeId) return;
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      window.alert("Kein Inhalt.");
+      return;
+    }
+    const parsed = parseEt2vImport(trimmed);
+    if (parsed.subtreeRoot) {
+      replaceSubtreeFromAiRefinement(nodeId, parsed.subtreeRoot, parsed.subtreeRelations);
+      setAiRefineTargetNodeId(null);
+      expandToNode(nodeId);
+      setScrollToNodeId(nodeId);
+      return;
+    }
+    if (parsed.context) {
+      importEt2vContext(
+        nodeId,
+        parsed.context.roots,
+        parsed.context.relations ?? [],
+        parsed.context.canvasGroups ?? {},
+      );
+      setAiRefineTargetNodeId(null);
+      expandToNode(nodeId);
+      setScrollToNodeId(nodeId);
+      return;
+    }
+    window.alert(
+      "Ungültiges Format — erwartet wird ET2V (# et2v/1) mit @scope subtree oder context.",
+    );
   };
 
   const applySubtreePastedText = (raw: string) => {
@@ -2159,6 +2208,10 @@ export function TaskBoard() {
           const n = findNodeById(roots, nodeId);
           if (n) setBranchExportNode(n);
         }}
+        onRequestAiRefinementExport={(nodeId) => {
+          void handleAiRefinementExport(nodeId);
+        }}
+        onRequestAiRefinementApply={(nodeId) => setAiRefineTargetNodeId(nodeId)}
         onRequestInsertTemplate={(nodeId) => setTemplateInsertParentId(nodeId)}
         onRequestConvertToNote={(nodeId) => convertCardToNote(nodeId)}
         onRequestDelete={handleRequestDelete}
@@ -2651,6 +2704,20 @@ export function TaskBoard() {
         hint="Teilbaum-JSON (scope „subtree“), wie beim Kopieren eines Astes. Wird als Kind(er) der gewählten Karte eingefügt; alle IDs werden neu vergeben."
         onClose={() => setPasteSubtreeParentId(null)}
         onApplyPastedText={applySubtreePastedText}
+      />
+      <JsonPasteImportDialog
+        open={aiRefineTargetNodeId !== null}
+        title={
+          aiRefineTargetNodeId !== null
+            ? `Apply AI refinement — „${findNodeById(roots, aiRefineTargetNodeId)?.title?.trim() || "Karte"}“`
+            : "Apply AI refinement"
+        }
+        hint="ET2V aus der KI einfügen (# et2v/1, @scope subtree). Ersetzt die gewählte Karte inkl. Unterbaum; @scope context ersetzt nur die direkten Kinder."
+        placeholder={"# et2v/1\n@format hierarchical-task-manager-et2v\n…"}
+        fileAccept=".txt,.et2v,text/plain"
+        applyLabel="Zweig übernehmen"
+        onClose={() => setAiRefineTargetNodeId(null)}
+        onApplyPastedText={applyAiRefinementPastedText}
       />
       <PasteListDialog
         open={pasteListParentId !== null}
